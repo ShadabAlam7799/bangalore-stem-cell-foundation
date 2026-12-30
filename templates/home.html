@@ -44,11 +44,12 @@
 <p>{{ pages.research.intro }}</p>{{ listing(studies) }}{{ btn('research',t('Explore Research','استكشف الأبحاث'),'textlink') }}</div>
 {{ picture('dish') }}</div></section>
 <section class="dark"><div class="wrap split twin">
-{% for k in ['leadership','clinical'] %}<div>
-<div class="eyebrow">{{ pages[k].title }}</div>
-<h2>{{ t('Our Scientific Leadership.','قيادتنا العلمية.') if loop.first else t('Evidence, Safety and Responsible Innovation.','الأدلة والسلامة والابتكار المسؤول.') }}</h2>
-<p>{{ pages[k].intro }}</p>
-{{ btn(k,t('Meet Our Team','تعرّف إلى فريقنا') if loop.first else t('Explore Clinical Information','استكشف المعلومات السريرية'),'textlink') }}</div>{% endfor %}
+{{ doctor_card() }}
+<div>
+<div class="eyebrow">{{ pages.clinical.title }}</div>
+<h2>{{ t('Evidence, Safety and Responsible Innovation.','الأدلة والسلامة والابتكار المسؤول.') }}</h2>
+<p>{{ pages.clinical.intro }}</p>
+{{ btn('clinical',t('Explore Clinical Information','استكشف المعلومات السريرية'),'textlink') }}</div>
 </div></section>
 <section class="paper band"><div class="wrap split">{{ picture('desk') }}<div>
 <div class="eyebrow">{{ pages.international.title }}</div><h2>{{ t('International Patient Support in Bangalore, India.','دعم المرضى الدوليين في بنغالور، الهند.') }}</h2>

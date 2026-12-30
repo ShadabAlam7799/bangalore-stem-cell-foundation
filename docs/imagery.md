@@ -1,4 +1,15 @@
-# Original illustrations
+# Website imagery
+
+## Dr. V Rao
+
+The two photographs match the images supplied for Dr. Rao’s profile. The WebP files use the original framing and orientation from Dr Rao Medical Center.
+
+- [White jacket photograph](https://drraocenter.com/wp-content/uploads/2019/07/Dr.-Vijendra-Rao-NEURO-REHAB-Specialist-Bangalore-India.jpg) in `static/images/dr-v-rao.webp` appears on the Leadership page.
+- [Seated portrait](https://drraocenter.com/wp-content/uploads/2019/07/Dr-Vijendra-Rao-Bangalore-India-e1562998601564.jpg) in `static/images/dr-v-rao-portrait.webp` appears on Home and About.
+
+Profile sources include [Dr Rao Medical Center](https://drraocenter.com/why-dr-rao/), [BSCF](https://bangalorestemcellfoundation.com/en/why-dr-rao/), [CellDNA India](https://celldnaindia.com/لماذا-الدكتور-راو؟/) and the [center contact listing](https://celldnaindia.com/contact/). Review education and appointment details with the center before publishing changes. Training sites are listed separately from current affiliations.
+
+## Original illustrations
 
 The built-in ImageGen tool created these illustrative scenes. The people, equipment and places do not document BSCF staff, facilities or events. Review them before public use.
 

@@ -52,6 +52,8 @@ MENU = {
     "insights": [],
 }
 REFS = {
+    "rao": ("Dr Rao Medical Center", "https://drraocenter.com/why-dr-rao/"),
+    "celldna": ("CellDNA India", "https://celldnaindia.com/لماذا-الدكتور-راو؟/"),
     "nih": (
         "NIH · Stem Cell Basics",
         "https://stemcells.nih.gov/info/basics/stc-basics/",
@@ -116,6 +118,7 @@ REFS = {
     ),
 }
 CITATIONS = {
+    "leadership": "rao celldna",
     "neuro": "brain neural icmr",
     "pancreas": "diabetes beta",
     "fertility": "who ed",
@@ -135,6 +138,8 @@ CITATIONS = {
     "international": "visa",
 }
 ALTS = {
+    "dr-v-rao": ("Dr. V Rao at his desk", "الدكتور في راو في مكتبه"),
+    "dr-v-rao-portrait": ("Dr. V Rao", "الدكتور في راو"),
     "cell": ("A translucent cell suspended in fluid", "رسم لخلية شفافة معلقة في سائل"),
     "neuro": ("Branching nerve cell", "خلية عصبية متفرعة"),
     "pancreas": ("Illustration of pancreatic islets", "رسم لجزر البنكرياس"),
@@ -196,6 +201,26 @@ def render_language(template, lang):
         for k in ROUTES
     }
     org = t("Bangalore Stem Cell Foundation", "مؤسسة بنغالور للخلايا الجذعية")
+    doctor = {
+        "@type": "Person",
+        "@id": ROOT + link("leadership", "en") + "#dr-v-rao",
+        "name": t("Dr. V Rao", "الدكتور في راو"),
+        "jobTitle": t("Consultant", "استشاري"),
+        "affiliation": {
+            "@type": "Organization",
+            "name": t("Dr Rao Medical Center", "مركز الدكتور راو الطبي"),
+            "url": "https://drraocenter.com/",
+            "telephone": "+91 94835 38500",
+            "email": "drraocenter@gmail.com",
+            "address": t(
+                "531, 2nd Main Road, 2nd Stage, Doddigunta, Indiranagar, Bangalore 560038, India",
+                "٥٣١، الطريق الرئيسي الثاني، المرحلة الثانية، دوديغونتا، إنديراناغار، بنغالور ٥٦٠٠٣٨، الهند",
+            ),
+        },
+        "url": ROOT + link("leadership"),
+        "image": ROOT + img(pages["leadership"]["image"]),
+        "description": pages["leadership"]["intro"],
+    }
     for key, p in pages.items():
         parent = next((k for k, v in GROUPS.items() if key in v), None)
         topic = ARTICLES.get(key, key)
@@ -238,6 +263,10 @@ def render_language(template, lang):
             "author": {"@id": organization["@id"]},
         }
         graph = [organization, website, page]
+        if key == "leadership":
+            page["@type"] = "ProfilePage"
+            page["mainEntity"] = {"@id": doctor["@id"]}
+            graph.append(doctor)
         if key in ARTICLES:
             graph.append(
                 {
@@ -275,6 +304,7 @@ def render_language(template, lang):
             [k for k in ARTICLES if k != key], key=lambda k: ARTICLES[k] != topic
         )[:3]
         html = template.render(
+            doctor=doctor,
             lang=lang,
             ar=ar,
             t=t,

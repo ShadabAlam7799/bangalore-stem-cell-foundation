@@ -125,13 +125,41 @@ def test_content_and_sitemap(tmp_path, monkeypatch):
             "en",
             "x-default",
         }
-        assert json.loads(page.select_one('script[type="application/ld+json"]').string)[
-            "@graph"
-        ]
+        graph = json.loads(
+            page.select_one('script[type="application/ld+json"]').string
+        )["@graph"]
+        assert graph
+        prefix = "/ar" if ar else ""
+        if path in {prefix + "/", prefix + build.ROUTES["about"]}:
+            card = page.select_one(".doctor-card")
+            assert card.a["href"] == prefix + build.ROUTES["leadership"]
+            assert card.img["src"].endswith("/dr-v-rao-portrait.webp")
+        if path == prefix + build.ROUTES["leadership"]:
+            profile = next(item for item in graph if item["@type"] == "ProfilePage")
+            doctor = next(item for item in graph if item["@type"] == "Person")
+            assert profile["mainEntity"]["@id"] == doctor["@id"]
+            assert page.h1.get_text(strip=True) == doctor["name"]
+            assert (
+                doctor["image"]
+                == build.ROOT + page.select_one(".profile-feature img")["src"]
+            )
+            assert (
+                page.select_one('meta[property="og:image"]')["content"]
+                == doctor["image"]
+            )
+            assert "1998" in page.article.get_text()
+            assert page.select_one('a[href^="tel:"]')["href"] == "tel:+919483538500"
+            assert (
+                page.select_one('a[href^="mailto:"]')["href"]
+                == "mailto:drraocenter@gmail.com"
+            )
         assert all("alt" in image.attrs for image in page.find_all("img"))
         anchors[path] = {tag["id"] for tag in page.select("[id]")}
         for tag in page.select("[src],a[href],link[rel=stylesheet]"):
             url = urlsplit(tag.get("src") or tag["href"])
+            if url.scheme in {"tel", "mailto"}:
+                assert tag.name == "a" and url.path
+                continue
             if url.netloc:
                 assert url.scheme == "https"
                 continue

@@ -36,6 +36,20 @@
 {% macro brand() %}<a class="brand" href="{{ link('home') }}" aria-label="{{ org }}" dir="ltr"><img width="51" height="51" src="/static/mark.svg" alt="">BSCF</a>{% endmacro %}
 {% macro btn(k,label='',style='btn',suffix='') %}<a class="{{ style }}" href="{{ link(k) }}{{ suffix }}">{{ label or pages[k].title }}{{ icon() }}</a>{% endmacro %}
 {% macro picture(name) %}<img src="{{ img(name) }}" loading="lazy" alt="{{ alt(name) }}">{% endmacro %}
+{% macro doctor_card(compact=false) %}
+<div class="doctor-card">
+  <div class="eyebrow">{{ pages.leadership.title }}</div>
+  <div class="doctor-heading">
+    {{ picture('dr-v-rao-portrait') }}
+    <div>
+      <h2>{{ doctor.name }}</h2>
+      <span>{{ doctor.jobTitle }} · {{ doctor.affiliation.name }}</span>
+    </div>
+  </div>
+  {% if not compact %}<p>{{ pages.leadership.intro }}</p>{% endif %}
+  {{ btn('leadership',t('Read Dr. Rao’s profile','تعرّف إلى الدكتور راو'),'textlink') }}
+</div>
+{% endmacro %}
 {% set patient=t('International Patient Enquiry','استفسار للمرضى الدوليين') %}
 {% set discover=t('Discover BSCF','تعرّف إلى المؤسسة') %}
 {% set contact=t('General Enquiry','استفسار عام') %}

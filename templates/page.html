@@ -1,15 +1,27 @@
-<section class="mast">
-<img class="backdrop" src="{{ img(p.image) }}" alt="{{ alt(p.image) }}">
+<section class="{{ 'profile-mast' if key=='leadership' else 'mast' }}">
+{% if key!='leadership' %}<img class="backdrop" src="{{ img(p.image) }}" alt="{{ alt(p.image) }}">{% endif %}
 <div class="wrap">
 <nav class="crumb" aria-label="{{ t('Breadcrumb','مسار الصفحة') }}">{% for id in crumbs %}
 {% if not loop.last %}<a href="{{ link(id) }}">{{ pages[id].title }}</a><span>/</span>{% else %}<span>{{ p.title }}</span>{% endif %}
 {% endfor %}</nav>
+{% if key=='leadership' %}
+<div class="profile-feature" id="dr-v-rao">
+  <div>
+    <div class="eyebrow">{{ p.title }}</div>
+    <h1>{{ doctor.name }}</h1>
+    <div class="profile-role">{{ doctor.jobTitle }} · {{ doctor.affiliation.name }}</div>
+    <p>{{ p.intro }}</p>
+  </div>
+  <img width="1095" height="730" fetchpriority="high" src="{{ img(p.image) }}" alt="{{ alt(p.image) }}">
+</div>
+{% else %}
 {% if key in articles %}<div class="eyebrow">{{ short.get(topic,pages[topic].title) }}</div>{% endif %}
 <h1>{{ p.title }}</h1><p>{{ p.intro }}</p>
 {% if key in ['international','contact'] %}{{ btn(key,patient if key=='international' else t('Send an enquiry','أرسل استفساراً'),'btn','#enquiry') }}
 {% elif key in gulf %}{{ btn('international',t('Enquire from ','استفسر من ')+p.title,'btn','?country='+key+'#enquiry') }}
 {% elif key=='collab' %}{{ btn('contact',collab,'btn','?kind=research#enquiry') }}
 {% elif key in areas %}{{ btn('contact',contact,'btn','?interest='+key+'#enquiry') }}{% endif %}
+{% endif %}
 </div></section>
 <section class="band paper"><div class="wrap">
 {% if key=='focus' %}
@@ -39,16 +51,32 @@
 {% if refs %}<h2>{{ t('References','المراجع') }}</h2><ul class="refs">{% for label,url in refs %}<li><a dir="ltr" href="{{ url }}">{{ label }} {{ icon('up',15) }}</a></li>{% endfor %}</ul>{% endif %}
 {% if medical or key in studies or key in articles %}<aside class="notice">{{ pages.disclaimer.intro }} <a href="{{ link('disclaimer') }}">{{ pages.disclaimer.title }}</a></aside>{% endif %}
 </article>
-<aside class="related"><div class="eyebrow">{{ t('Related pages','صفحات ذات صلة') }}</div>
+<aside class="related">
+{% if key=='leadership' %}
+{% set center=doctor.affiliation %}
+<div class="center-contact">
+  <div class="eyebrow">{{ t('Medical center contact','التواصل مع المركز الطبي') }}</div>
+  <h2>{{ center.name }}</h2>
+  <address>
+    {{ center.address }}
+    <a dir="ltr" href="tel:{{ center.telephone|replace(' ','') }}">{{ center.telephone }}</a>
+    <a dir="ltr" href="mailto:{{ center.email }}">{{ center.email }}</a>
+  </address>
+  <a href="{{ center.url }}" class="textlink">{{ t('Visit the center’s website','زيارة موقع المركز') }}{{ icon('up',16) }}</a>
+</div>
+{% endif %}
+{% if key=='about' %}{{ doctor_card(compact=true) }}{% endif %}
+<div class="eyebrow">{{ t('Related pages','صفحات ذات صلة') }}</div>
 {% if key in gulf or key in visit or key=='international' %}{{ listing(['international','gcc','journey','travel','ifaq']) }}
 {% elif key in articles %}{{ listing([topic,'insights','evidence','ethics']) }}
 {% elif key in areas %}{{ listing(['science','publications','studies','clinical','faq']) }}
 {% elif key in studies or key=='research' %}{{ listing(['research']+studies+['ethics']) }}
 {% elif key in ['privacy','terms','cookies','disclaimer'] %}{{ listing(['privacy','terms','disclaimer','cookies','contact']) }}
+{% elif key=='about' %}{{ listing(['focus','research','clinical','international','faq']) }}
 {% else %}{{ listing(['about','leadership','focus','research','clinical','international','faq']) }}{% endif %}
 {% if key in gulf %}{{ btn('international',patient,'btn','?country='+key+'#enquiry') }}
 {% elif key=='collab' %}{{ btn('contact',collab,'btn','?kind=research#enquiry') }}
-{% else %}{{ btn('contact',contact,'btn','?interest='+key+'#enquiry' if key in areas else '#enquiry') }}{% endif %}
+{% elif key!='leadership' %}{{ btn('contact',contact,'btn','?interest='+key+'#enquiry' if key in areas else '#enquiry') }}{% endif %}
 </aside></div>
 {% endif %}
 {% if key in articles or key in areas or key=='updates' %}

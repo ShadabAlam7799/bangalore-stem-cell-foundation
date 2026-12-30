@@ -632,6 +632,89 @@ footer a:hover {
 .twin {
   align-items: start;
 }
+.doctor-heading {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 1.6vw, 28px);
+}
+.doctor-heading img {
+  width: clamp(82px, 8vw, 120px);
+  aspect-ratio: 1;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+}
+.doctor-heading span {
+  display: block;
+  margin-top: 6px;
+  color: var(--text);
+  font-size: 14px;
+}
+.doctor-heading + p,
+.related .doctor-card .textlink {
+  margin-top: 22px;
+}
+.related .doctor-card,
+.center-contact {
+  margin-bottom: 44px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 32px;
+}
+.related .doctor-heading h2,
+.center-contact h2 {
+  font-size: 32px;
+}
+.center-contact address {
+  margin: 18px 0;
+  color: var(--text);
+  font-style: normal;
+  overflow-wrap: anywhere;
+}
+.center-contact address a {
+  display: block;
+  width: fit-content;
+  margin-top: 10px;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.related .doctor-heading img {
+  width: 76px;
+}
+.profile-mast {
+  padding-block: clamp(32px, 4vw, 65px) clamp(48px, 6vw, 96px);
+  background: var(--ink);
+}
+.profile-feature {
+  display: grid;
+  grid-template-columns: 1fr 1.12fr;
+  align-items: center;
+  gap: 6vw;
+}
+.profile-feature img {
+  width: 100%;
+  height: auto;
+  border-radius: 5px;
+}
+.profile-role {
+  margin: 16px 0 24px;
+  color: var(--gold);
+}
+.profile-feature p {
+  font-size: clamp(16px, 1.24vw, 20px);
+  max-width: 50ch;
+}
+@media (max-width: 760px) {
+  .profile-feature {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+  .profile-feature img {
+    grid-row: 1;
+  }
+  .profile-mast .crumb {
+    margin-bottom: 24px;
+  }
+}
 .listing a,
 .question summary {
   display: flex;
