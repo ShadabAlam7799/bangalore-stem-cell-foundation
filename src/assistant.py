@@ -78,6 +78,12 @@ def configuration(env):
     return (base, model, key) if model and key else None
 
 
+class ProviderHTTPError(Exception):
+    def __init__(self, status):
+        self.status = int(status)
+        super().__init__(self.status)
+
+
 async def provider_bytes(settings, question):
     """OpenAI-compatible Chat Completions transport, with no client-supplied overrides."""
     base, model, key = settings
@@ -108,7 +114,9 @@ async def provider_bytes(settings, question):
             body=json.dumps(payload),
             redirect="error",
         )
-        if response.status != 200 or response.body is None:
+        if response.status != 200:
+            raise ProviderHTTPError(response.status)
+        if response.body is None:
             raise OSError("Chat provider unavailable")
         async for chunk in response.body:
             yield chunk.to_bytes()
@@ -119,7 +127,8 @@ async def provider_bytes(settings, question):
             httpx2.AsyncClient(timeout=15, follow_redirects=False) as client,
             client.stream("POST", url, headers=headers, json=payload) as response,
         ):
-            response.raise_for_status()
+            if response.status_code != 200:
+                raise ProviderHTTPError(response.status_code)
             async for chunk in response.aiter_bytes():
                 yield chunk
 
@@ -230,16 +239,21 @@ def classify(question):
 
 async def select_answers(question, settings, fallback, fixed):
     if fixed or not settings:
+        if not fixed:
+            print("BSCF_CHAT unconfigured")
         for item in fallback:
             yield item, "guide"
         return
     seen = set()
+    stage = "request"
     try:
         async with asyncio.timeout(18):
             async with aclosing(provider_bytes(settings, question)) as chunks:
                 async for item in stream_ids(chunks):
+                    stage = "catalogue"
                     if item not in ANSWERS:
                         raise ValueError("Unrecognized answer")
+                    stage = "stream"
                     if item in seen:
                         continue
                     seen.add(item)
@@ -253,9 +267,14 @@ async def select_answers(question, settings, fallback, fixed):
                         return
         if seen:
             return
-    except Exception:  # noqa: BLE001 - Never forward provider errors, keys or prompts.
-        if seen:
-            return
+        print("BSCF_CHAT empty_stream")
+    except ProviderHTTPError as exc:
+        print(f"BSCF_CHAT http_{exc.status}")
+    except Exception as exc:  # noqa: BLE001
+        # Exception messages may contain credentials, provider output or patient data.
+        print(f"BSCF_CHAT {stage}_{type(exc).__name__}")
+    if seen:
+        return
     for item in fallback:
         yield item, "guide"
 

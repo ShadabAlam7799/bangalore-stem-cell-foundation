@@ -198,6 +198,22 @@ def test_provider_transport_and_prompt(chat, monkeypatch):
     )
 
 
+def test_provider_failure_logs_only_status(chat, monkeypatch, capsys):
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "secret-token")
+    client_class = httpx2.AsyncClient
+    transport = httpx2.MockTransport(
+        lambda request: httpx2.Response(402, text="sensitive upstream error")
+    )
+    monkeypatch.setattr(
+        httpx2, "AsyncClient", lambda **kw: client_class(transport=transport, **kw)
+    )
+    events = replies(chat, "Can I bring a companion from Muscat?")
+    assert events[0]["mode"] == "guide"
+    assert events[0]["topic"] == "companion"
+    assert "402" not in str(events) and "sensitive" not in str(events)
+    assert capsys.readouterr().out.strip() == "BSCF_CHAT http_402"
+
+
 def test_model_cannot_send_free_text(chat, monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "example")
 
