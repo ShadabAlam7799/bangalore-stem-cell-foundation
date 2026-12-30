@@ -1,3 +1,4 @@
+.kilo/
 .venv/
 .venv-workers/
 python_modules/
