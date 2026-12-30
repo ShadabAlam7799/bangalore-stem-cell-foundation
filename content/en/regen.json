@@ -1,0 +1,18 @@
+{
+  "title": "Regenerative Medicine",
+  "image": "dish",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Beyond replacement",
+      "body": "Research includes the signals that guide repair and the structures that support growing tissue. The goal may be to improve function even when a tissue cannot fully regenerate."
+    },
+    {
+      "heading": "Measuring repair",
+      "body": "An image can show a change in tissue structure. Researchers also need to know whether people feel or function better and whether the effect lasts."
+    }
+  ],
+  "faq": [],
+  "intro": "Regenerative medicine explores ways to restore function by repairing or replacing damaged cells and tissues."
+}

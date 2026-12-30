@@ -1,0 +1,22 @@
+{
+  "title": "Privacy Policy",
+  "image": "cell",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Information and purpose",
+      "body": "With your consent, we store your name, contact details, country, language, interests, message and submission time to handle your enquiry. Do not submit health records, identity documents or financial details."
+    },
+    {
+      "heading": "Access and retention",
+      "body": "Authorised administrators can access submissions. Our hosting provider processes traffic and stores data, potentially outside your country. Enquiries should be removed when no longer needed, subject to applicable record-keeping duties and backup cycles."
+    },
+    {
+      "heading": "Your choices",
+      "body": "Use the contact form to request access, correction, deletion or withdrawal of consent. Give the email used for the enquiry. We may need to verify your identity before acting."
+    }
+  ],
+  "faq": [],
+  "intro": "This notice explains how Bangalore Stem Cell Foundation handles the information submitted through this website."
+}

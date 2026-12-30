@@ -1,0 +1,18 @@
+{
+  "title": "Medical Disclaimer",
+  "image": "lab",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Research and care",
+      "body": "Study descriptions and illustrations do not imply availability, endorsement or guaranteed benefit. Discuss decisions about care with your own clinician."
+    },
+    {
+      "heading": "Urgent concerns",
+      "body": "The enquiry service cannot provide emergency help. Contact local emergency services for urgent medical needs."
+    }
+  ],
+  "faq": [],
+  "intro": "Information on this site is for education. It cannot replace individual advice, diagnosis or care from a qualified health professional."
+}

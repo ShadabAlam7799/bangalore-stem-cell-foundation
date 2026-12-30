@@ -1,0 +1,18 @@
+{
+  "title": "Clinical Evidence",
+  "image": "lab",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Read the question first",
+      "body": "Who took part, what was compared and which outcome mattered most? A small safety study may be unable to answer whether an intervention improves daily life."
+    },
+    {
+      "heading": "Look for missing information",
+      "body": "Check how many people completed the study, how harms were recorded and whether other groups have reproduced the finding."
+    }
+  ],
+  "faq": [],
+  "intro": "Clinical evidence comes from studies in people. Study design, comparison groups and follow-up shape the strength of a conclusion."
+}

@@ -1,0 +1,22 @@
+{
+  "title": "Terms & Conditions",
+  "image": "dish",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Acceptable use",
+      "body": "Use the forms for genuine enquiries. Submit only information you are authorised to share. Do not attempt to disrupt the website or access other visitors’ information."
+    },
+    {
+      "heading": "External sources",
+      "body": "External references are provided for further reading. Their publishers control their content and privacy practices. A link does not imply a partnership."
+    },
+    {
+      "heading": "Enquiries",
+      "body": "Submitting a form does not establish a clinical relationship, confirm an appointment or reserve a place in a study."
+    }
+  ],
+  "faq": [],
+  "intro": "This website provides educational material and a way to contact the foundation."
+}

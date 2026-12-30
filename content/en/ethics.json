@@ -1,0 +1,18 @@
+{
+  "title": "Safety & Ethics",
+  "image": "dish",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Informed consent",
+      "body": "People need an explanation in a language they understand, time to consider alternatives and a clear way to ask questions or withdraw."
+    },
+    {
+      "heading": "Independent checks",
+      "body": "Ask how the study was reviewed, how personal information will be protected and who takes responsibility if an unexpected problem occurs."
+    }
+  ],
+  "faq": [],
+  "intro": "Good research protects the people who contribute cells, information or time to a study."
+}

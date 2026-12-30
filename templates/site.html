@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ t('ltr','rtl') }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ desc }}">
+<meta name="theme-color" content="#051916">
+<link rel="icon" href="/static/mark.svg">
+<link rel="canonical" href="{{ canonical }}">
+{% for language in ['en','ar','x-default'] %}
+<link rel="alternate" hreflang="{{ language }}" href="{{ root }}{{ link(key,language) }}">
+{% endfor %}
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ desc }}">
+<meta property="og:type" content="{{ 'article' if key in articles else 'website' }}">
+<meta property="og:locale" content="{{ t('en_IN','ar_SA') }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{{ root }}{{ img(p.image) }}">
+<meta property="og:image:alt" content="{{ alt(p.image) }}">
+<link rel="preload" as="image" href="{{ img(p.image) }}">
+<link rel="stylesheet" href="/static/site.css">
+<script type="application/ld+json">{{ schema|tojson }}</script>
+<script defer src="/static/site.js"></script>
+</head>
+{% macro icon(name='arrow',size=20) -%}
+<svg width="{{ size }}" height="{{ size }}" class="icon {{ name }}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+{% if name=='globe' %}<circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/>
+{% elif name=='down' %}<path d="m6 9 6 6 6-6"/>
+{% elif name=='up' %}<path d="M5 19 19 5M6 5h13v13"/>
+{% elif name=='menu' %}<path d="M2 6h20M2 12h20M2 18h20"/>
+{% elif name=='scroll' %}<path d="M12 2v19m-6-6 6 6 6-6"/>
+{% else %}<path d="M2 12h19m-7-7 7 7-7 7"/>{% endif %}
+</svg>
+{%- endmacro %}
+{% macro brand() %}<a class="brand" href="{{ link('home') }}" aria-label="{{ org }}" dir="ltr"><img width="51" height="51" src="/static/mark.svg" alt="">BSCF</a>{% endmacro %}
+{% macro btn(k,label='',style='btn',suffix='') %}<a class="{{ style }}" href="{{ link(k) }}{{ suffix }}">{{ label or pages[k].title }}{{ icon() }}</a>{% endmacro %}
+{% macro picture(name) %}<img src="{{ img(name) }}" loading="lazy" alt="{{ alt(name) }}">{% endmacro %}
+{% set patient=t('International Patient Enquiry','استفسار للمرضى الدوليين') %}
+{% set discover=t('Discover BSCF','تعرّف إلى المؤسسة') %}
+{% set contact=t('General Enquiry','استفسار عام') %}
+{% set collab=t('Research Collaboration','تعاون بحثي') %}
+{% set short={'focus':t('Focus Areas','مجالاتنا'),'clinical':t('Clinical Information','المعلومات السريرية'),'neuro':t('Neurology','الأعصاب'),'pancreas':t('Diabetes','السكري'),'fertility':t('Reproductive Health','الصحة الإنجابية'),'skin':t('Healthy Aging','الشيخوخة الصحية'),'research':t('Research News','أخبار الأبحاث')} %}
+{% macro cards(ids,extra='') %}
+<div class="cards {{ extra }}">
+{% for k in ids %}
+{% set item=pages[k] %}
+<a class="card" href="{{ link(k) }}">
+<div class="crop">{{ picture(item.image) }}</div>
+<div class="card-body">
+{% if k in articles %}<span class="meta">{{ short.get(articles[k],pages[articles[k]].title) }} · {{ pretty(item.published) }}</span>{% endif %}
+<h3>{{ item.title }}</h3>
+{% if k in areas %}<p>{{ item.intro }}</p>{% endif %}
+<span class="textlink">{{ t('Explore','استكشف')+' '+short[k] if k in areas else t('Read more','اقرأ المزيد') }}{{ icon('up',17) }}</span>
+</div></a>
+{% endfor %}
+</div>
+{% endmacro %}
+{% macro listing(ids,style='') %}
+<div class="listing {{ style }}">
+{% for k in ids if k!=key %}
+<a href="{{ link(k) }}">{% if k in gulf %}<small dir="ltr">+{{ gulf[k] }}</small>{% endif %}{{ pages[k].title }}{{ icon('up') }}</a>
+{% endfor %}</div>
+{% endmacro %}
+{% macro questions(items) %}
+{% for row in items %}<details class="question"><summary>{{ row.heading }}</summary><p>{{ row.body }}</p></details>{% endfor %}
+{% endmacro %}
+<body>
+<a class="skip" href="#main">{{ t('Skip to content','انتقل للمحتوى') }}</a>
+<header><div class="bar">
+{{ brand() }}
+<nav id="navigation" aria-label="{{ t('Main','الرئيسية') }}">
+<a href="{{ link('home') }}" {% if key=='home' %}aria-current="page"{% endif %}>{{ pages.home.title }}</a>
+{% for k,children in menu.items() %}
+{% if children %}<details class="dropdown">
+<summary {% if k in crumbs %}class="active"{% endif %}>{{ short[k] if k=='focus' else pages[k].title }} {{ icon('down',13) }}</summary>
+<div>{% for child in [k]+children %}<a href="{{ link(child) }}">{{ pages[child].title }}</a>{% endfor %}</div>
+</details>
+{% else %}<a href="{{ link(k) }}" {% if k in crumbs %}class="active"{% endif %}>{{ pages[k].title }}</a>{% endif %}
+{% endfor %}
+<a class="navcontact" href="{{ link('contact') }}">{{ pages.contact.title }}</a>
+<a class="mobile-cta" href="{{ link('international') }}#enquiry">{{ patient }} {{ icon('up') }}</a>
+</nav>
+<div class="tools">
+<details class="dropdown language"><summary aria-label="{{ t('Language','اللغة') }}">{{ icon('globe',18) }}{{ t('EN','عربي') }}{{ icon('down',13) }}</summary>
+<div><a lang="en" href="{{ link(key,'en') }}">English</a><a lang="ar" href="{{ link(key,'ar') }}">العربية</a></div></details>
+<a class="enquire" href="{{ link('international') }}#enquiry" aria-label="{{ patient }}">{{ t('International Enquiry','استفسار دولي') }} {{ icon('up',17) }}</a>
+<button id="toggle" aria-expanded="false" aria-label="{{ t('Menu','القائمة') }}" aria-controls="navigation">{{ icon('menu',26) }}</button>
+</div></div></header>
+<main id="main">
+{% if key=='home' %}{% include 'home.html' %}{% else %}{% include 'page.html' %}{% endif %}
+{% if key in ['contact','international'] %}{% include 'form.html' %}
+{% else %}
+<section class="connect band"><div class="wrap">
+<img width="62" height="62" alt="" src="/static/mark.svg" loading="lazy">
+<h2>{{ t('Connect With Bangalore Stem Cell Foundation','تواصل مع مؤسسة بنغالور للخلايا الجذعية') }}</h2>
+<div class="actions">{{ btn('contact',contact,'btn outline','#enquiry') }}{{ btn('international',patient,'btn','#enquiry') }}{{ btn('contact',collab,'btn outline','?kind=research#enquiry') }}</div>
+</div></section>
+{% endif %}
+</main>
+<footer><div class="wrap">
+<div class="footer-grid">
+<div>{{ brand() }}<p>{{ pages.about.intro }}</p>{{ btn('contact',pages.contact.title,'textlink') }}</div>
+{% for k,ids in [('about',['about','leadership','science','clinical','faq','insights']),('focus',areas),('research',studies),('international',['international']+visit+['gcc']),('gcc',gulf)] %}
+<div><h3>{{ pages[k].title }}</h3>{% for id in ids %}<a href="{{ link(id) }}">{{ pages[id].title }}</a>{% endfor %}</div>
+{% endfor %}
+</div>
+<div class="legal"><span>© 2026 {{ org }}</span>{% for k in ['privacy','terms','disclaimer','cookies'] %}<a href="{{ link(k) }}">{{ pages[k].title }}</a>{% endfor %}</div>
+</div></footer>
+</body></html>

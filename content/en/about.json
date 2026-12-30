@@ -1,0 +1,30 @@
+{
+  "title": "About BSCF",
+  "image": "lab",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Our vision",
+      "body": "A future where anyone weighing a scientific claim can understand the evidence behind it and the questions that remain."
+    },
+    {
+      "heading": "Our mission",
+      "body": "We explain how cells develop and how researchers study tissue repair. Our guides help families ask informed questions before making decisions with their doctors."
+    },
+    {
+      "heading": "Scientific philosophy",
+      "body": "We distinguish observations in cells from findings in people. We look for independent review, transparent methods and honest reporting of harms."
+    },
+    {
+      "heading": "Research and collaboration",
+      "body": "Our four proposed areas span neuroscience, pancreatic biology, reproductive health and aging. We welcome proposals for educational exchanges and evidence reviews with academic institutions."
+    },
+    {
+      "heading": "Ethical principles",
+      "body": "Respect for privacy, voluntary participation and open discussion of uncertainty guide our communication."
+    }
+  ],
+  "faq": [],
+  "intro": "Bangalore Stem Cell Foundation brings together research, education and international dialogue on stem cell science and regenerative medicine."
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Neurological Stem Cell Research",
+  "image": "neuro",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "The nervous system",
+      "body": "Neurons carry signals through networks. Other cells support them and help insulate their connections. A change in either cell population can affect how a network works."
+    },
+    {
+      "heading": "Different conditions, different questions",
+      "body": "Parkinson’s disease involves the loss of specific nerve cells. A spinal cord injury can interrupt long pathways. Evidence about one problem cannot be applied directly to the other."
+    },
+    {
+      "heading": "Stem cells and regeneration",
+      "body": "Researchers use stem cell models to examine how neurons mature. A central question for repair is whether cells could form the right connections and sustain them over time."
+    },
+    {
+      "heading": "Evidence and clinical studies",
+      "body": "A study may measure cell survival, movement or everyday function. These are different outcomes. Check which was chosen before the study began and how long it was tracked."
+    },
+    {
+      "heading": "Safety and limitations",
+      "body": "A cell model cannot predict all effects in a living nervous system. Discuss uncertainty, potential immune reactions and long-term monitoring with a neurologist."
+    }
+  ],
+  "faq": [
+    {
+      "heading": "Can a model show that someone will regain movement?",
+      "body": "No. That question requires human studies with meaningful functional outcomes."
+    }
+  ],
+  "intro": "Exploring stem cell science and regenerative research related to the nervous system and neurological conditions."
+}

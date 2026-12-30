@@ -1,0 +1,18 @@
+{
+  "title": "Stem Cell Biology",
+  "image": "cell",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Self-renewal",
+      "body": "When a stem cell divides, at least one daughter cell may retain its original potential. This helps maintain a reserve for future renewal."
+    },
+    {
+      "heading": "Differentiation",
+      "body": "A blood-forming stem cell can produce several kinds of blood cell. Pluripotent cells have a much broader range of possible fates. The distinction matters when comparing studies."
+    }
+  ],
+  "faq": [],
+  "intro": "Two properties define a stem cell. It can make more stem cells and it can give rise to specialised cells."
+}

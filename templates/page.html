@@ -1,0 +1,59 @@
+<section class="mast">
+<img class="backdrop" src="{{ img(p.image) }}" alt="{{ alt(p.image) }}">
+<div class="wrap">
+<nav class="crumb" aria-label="{{ t('Breadcrumb','مسار الصفحة') }}">{% for id in crumbs %}
+{% if not loop.last %}<a href="{{ link(id) }}">{{ pages[id].title }}</a><span>/</span>{% else %}<span>{{ p.title }}</span>{% endif %}
+{% endfor %}</nav>
+{% if key in articles %}<div class="eyebrow">{{ short.get(topic,pages[topic].title) }}</div>{% endif %}
+<h1>{{ p.title }}</h1><p>{{ p.intro }}</p>
+{% if key in ['international','contact'] %}{{ btn(key,patient if key=='international' else t('Send an enquiry','أرسل استفساراً'),'btn','#enquiry') }}
+{% elif key in gulf %}{{ btn('international',t('Enquire from ','استفسر من ')+p.title,'btn','?country='+key+'#enquiry') }}
+{% elif key=='collab' %}{{ btn('contact',collab,'btn','?kind=research#enquiry') }}
+{% elif key in areas %}{{ btn('contact',contact,'btn','?interest='+key+'#enquiry') }}{% endif %}
+</div></section>
+<section class="band paper"><div class="wrap">
+{% if key=='focus' %}
+<h2>{{ t('Four scientific priorities','أربع أولويات علمية') }}</h2>{{ cards(areas,'four') }}
+{% elif key=='gcc' %}{{ listing(gulf,'countries') }}
+{% elif key=='insights' %}
+<div class="filters" aria-label="{{ t('Categories','الفئات') }}">
+<button aria-pressed="true">{{ t('All','الكل') }}</button>
+{% for k in articles.values() %}<button aria-pressed="false">{{ short.get(k,pages[k].title) }}</button>{% endfor %}</div>
+{{ cards(articles) }}
+{% elif key=='contact' %}
+<div class="choices">{{ btn('contact',contact,'textlink','#enquiry') }}{{ btn('contact',collab,'textlink','?kind=research#enquiry') }}{{ btn('international',patient,'textlink','#enquiry') }}</div>
+{% else %}
+<div class="reading">
+<article>
+{% if key in articles %}<div class="byline">{{ t('By','بقلم') }} {{ org }} · {{ pretty(p.published) }} · {{ t('Updated','تحديث') }} {{ pretty(p.updated) }}</div>{% endif %}
+{% for row in p.sections %}<h2>{{ row.heading }}</h2><p>{{ row.body }}</p>{% endfor %}
+{% if key in gulf %}
+<h2>{{ pages.about.title }}</h2><p>{{ pages.about.intro }}</p>
+<h2>{{ pages.journey.title }}</h2><p>{{ pages.international.sections[0].body }}</p>
+<h2>{{ pages.travel.title }}</h2><p>{{ pages.travel.sections[0].body }}</p>{{ btn('travel','','textlink') }}
+{% endif %}
+{% if key in gulf or key=='international' %}<h2>{{ pages.focus.title }}</h2>{{ listing(areas) }}{% endif %}
+{% if key in groups and key!='gcc' %}<h2>{{ t('Explore','استكشف') }}</h2>{{ listing(groups[key]) }}{% endif %}
+{% set faqs=p.faq or (pages.ifaq.faq if key in gulf or key in ['international','journey','travel'] else pages.faq.faq[1:3] if medical or key in articles or key in studies else []) %}
+{% if faqs %}<h2>{{ pages.faq.title }}</h2>{{ questions(faqs) }}{% endif %}
+{% if refs %}<h2>{{ t('References','المراجع') }}</h2><ul class="refs">{% for label,url in refs %}<li><a dir="ltr" href="{{ url }}">{{ label }} {{ icon('up',15) }}</a></li>{% endfor %}</ul>{% endif %}
+{% if medical or key in studies or key in articles %}<aside class="notice">{{ pages.disclaimer.intro }} <a href="{{ link('disclaimer') }}">{{ pages.disclaimer.title }}</a></aside>{% endif %}
+</article>
+<aside class="related"><div class="eyebrow">{{ t('Related pages','صفحات ذات صلة') }}</div>
+{% if key in gulf or key in visit or key=='international' %}{{ listing(['international','gcc','journey','travel','ifaq']) }}
+{% elif key in articles %}{{ listing([topic,'insights','evidence','ethics']) }}
+{% elif key in areas %}{{ listing(['science','publications','studies','clinical','faq']) }}
+{% elif key in studies or key=='research' %}{{ listing(['research']+studies+['ethics']) }}
+{% elif key in ['privacy','terms','cookies','disclaimer'] %}{{ listing(['privacy','terms','disclaimer','cookies','contact']) }}
+{% else %}{{ listing(['about','leadership','focus','research','clinical','international','faq']) }}{% endif %}
+{% if key in gulf %}{{ btn('international',patient,'btn','?country='+key+'#enquiry') }}
+{% elif key=='collab' %}{{ btn('contact',collab,'btn','?kind=research#enquiry') }}
+{% else %}{{ btn('contact',contact,'btn','?interest='+key+'#enquiry' if key in areas else '#enquiry') }}{% endif %}
+</aside></div>
+{% endif %}
+{% if key in articles or key in areas or key=='updates' %}
+<div class="more"><h2>{{ t('Related articles','مقالات ذات صلة') }}</h2>
+{{ cards(related_articles) }}</div>
+{% endif %}
+{% if key not in articles %}<div class="byline bottom">{{ org }} · {{ t('Published','نشر') }} {{ pretty(p.published) }} · {{ t('Updated','تحديث') }} {{ pretty(p.updated) }}</div>{% endif %}
+</div></section>

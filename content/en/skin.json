@@ -1,0 +1,35 @@
+{
+  "title": "Anti-Aging Skin & Body Regenerative Science",
+  "image": "skin",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Cellular aging",
+      "body": "Cells accumulate changes over time. Some stop dividing while continuing to interact with neighbouring cells, a state known as cellular senescence."
+    },
+    {
+      "heading": "Skin biology and renewal",
+      "body": "The outer skin layer continually replaces surface cells. Deeper tissue contains structural fibres that contribute to strength and elasticity."
+    },
+    {
+      "heading": "Tissue regeneration",
+      "body": "Research on wound repair looks at how skin cells, immune signals and supporting tissue work together. Healing an injury and changing age-related features are different research goals."
+    },
+    {
+      "heading": "Healthy aging and evidence",
+      "body": "Healthy aging includes the ability to move, connect and participate in daily life. A change in a skin marker alone cannot demonstrate longer life or better function."
+    },
+    {
+      "heading": "Safety and limitations",
+      "body": "Claims about reversing biological age need independent scrutiny. Ask a dermatologist about risks such as infection, inflammation and uncertain long-term effects."
+    }
+  ],
+  "faq": [
+    {
+      "heading": "Does BSCF offer rejuvenation procedures?",
+      "body": "No procedures are offered through this website. The focus here is the science of tissue repair."
+    }
+  ],
+  "intro": "Exploring cellular aging, skin biology, tissue regeneration and healthy aging research."
+}

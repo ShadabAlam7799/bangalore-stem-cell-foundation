@@ -1,0 +1,26 @@
+{
+  "title": "Frequently Asked Questions",
+  "image": "lab",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [],
+  "faq": [
+    {
+      "heading": "What is a stem cell?",
+      "body": "A cell that can renew itself and produce specialised descendants. Different types have different potential."
+    },
+    {
+      "heading": "Which uses are established?",
+      "body": "Blood stem cell transplantation is used for selected diseases of the blood. Each other use needs its own evidence and regulatory assessment."
+    },
+    {
+      "heading": "Can BSCF recommend a treatment?",
+      "body": "This website provides education. A qualified clinician who knows your history can advise on individual decisions."
+    },
+    {
+      "heading": "How can I contact BSCF from abroad?",
+      "body": "Use the international enquiry form and select English or Arabic. Include your country code and preferred contact method."
+    }
+  ],
+  "intro": "Find answers about the foundation, stem cell science and the difference between education and care."
+}

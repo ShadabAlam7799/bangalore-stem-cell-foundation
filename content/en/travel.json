@@ -1,0 +1,22 @@
+{
+  "title": "Travel to Bangalore",
+  "image": "city",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Before booking",
+      "body": "Check entry requirements for your passport and purpose of travel through India’s official visa portal. Confirm appointment and cancellation terms in writing."
+    },
+    {
+      "heading": "Airport and transport",
+      "body": "Look for Kempegowda International Airport (BLR). Verify the terminal with your airline and agree on a pickup point. Allow extra time for traffic between the airport and the city."
+    },
+    {
+      "heading": "Where to stay",
+      "body": "Choose flexible lodging near the confirmed address. Ask about lifts, step-free access and room for a companion. Confirm local transport with the accommodation before arrival."
+    }
+  ],
+  "faq": [],
+  "intro": "Bangalore, also called Bengaluru, is home to universities, research institutes and specialist hospitals. Plan around the exact location of your appointment."
+}

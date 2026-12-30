@@ -1,0 +1,102 @@
+import sys
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException, Request
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
+
+if sys.platform == "emscripten":
+    from pyodide.ffi import JsException as StorageError
+else:
+    from sqlite3 import Error as StorageError
+
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+
+
+class Enquiry(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    kind: Literal["general", "research", "international"]
+    name: str = Field(min_length=2, max_length=100, pattern=r"^[^\x00-\x1f]+$")
+    country: str = Field(min_length=2, max_length=80)
+    email: str = Field(max_length=254, pattern=r"^[^@\s]+@[^@\s.]+(\.[^@\s.]+)+$")
+    dial: str = Field(pattern=r"^\+[1-9][0-9]{0,3}$")
+    phone: str = Field(pattern=r"^[0-9]{6,14}$")
+    language: Literal["en", "ar"]
+    interest: Literal["neuro", "pancreas", "fertility", "skin", "other"]
+    method: Literal["email", "phone"]
+    message: str = Field(min_length=5, max_length=1500)
+    consent: StrictBool
+    website: Literal[""] = ""
+
+
+INSERT = """INSERT INTO enquiries
+(kind,name,country,email,dial,phone,language,interest,method,message,consent)
+VALUES (?,?,?,?,?,?,?,?,?,?,1)"""
+
+
+@app.get("/api/health")
+async def health():
+    return {"status": "ok"}
+
+
+@app.post("/api/enquiries", status_code=201)
+async def submit(request: Request):
+    if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
+        raise HTTPException(403)
+    if (
+        request.headers.get("content-type", "").split(";")[0].lower()
+        != "application/json"
+    ):
+        raise HTTPException(415)
+    env = request.scope.get("env")
+    if env is not None:
+        from js import Object
+        from pyodide.ffi import to_js
+
+        ip = request.headers.get("cf-connecting-ip", "local")
+        result = await env.ENQUIRY_LIMIT.limit(
+            to_js({"key": ip}, dict_converter=Object.fromEntries)
+        )
+        if not result.success:
+            raise HTTPException(429)
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > 16384:
+            raise HTTPException(413)
+        body.extend(chunk)
+    try:
+        data = Enquiry.model_validate_json(body)
+    except ValidationError:
+        raise HTTPException(422, "Invalid enquiry") from None
+    if not data.consent or len(data.dial + data.phone) > 16:
+        raise HTTPException(422, "Invalid enquiry")
+    values = (
+        data.kind,
+        data.name,
+        data.country,
+        data.email,
+        data.dial,
+        data.phone,
+        data.language,
+        data.interest,
+        data.method,
+        data.message,
+    )
+    try:
+        if env is not None:
+            await env.DB.prepare(INSERT).bind(*values).run()
+        else:
+            import sqlite3
+            from contextlib import closing
+
+            with closing(sqlite3.connect(app.state.database)) as db, db:
+                db.execute(INSERT, values)
+    except StorageError:
+        raise HTTPException(503, "Enquiry storage unavailable") from None
+    return {"received": True}
+
+
+if sys.platform == "emscripten":
+    from workers import asgi
+
+    Default = asgi.entrypoint(app)

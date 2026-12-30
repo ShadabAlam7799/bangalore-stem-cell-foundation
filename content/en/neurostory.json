@@ -1,0 +1,18 @@
+{
+  "title": "What a neuron in a dish can tell us",
+  "image": "neuro",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "A window on development",
+      "body": "Researchers can compare the branches formed by different cells or look for changes in the signals they exchange. A controlled model helps isolate a single question."
+    },
+    {
+      "heading": "What the model leaves out",
+      "body": "A dish cannot capture all the interactions between the brain, blood supply and immune system. Changes observed there are a starting point for further study."
+    }
+  ],
+  "faq": [],
+  "intro": "A human neuron viewed under a microscope can reveal changes too small to see in a brain scan."
+}

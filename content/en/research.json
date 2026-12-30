@@ -1,0 +1,22 @@
+{
+  "title": "Research",
+  "image": "dish",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Research priorities",
+      "body": "Our interests include how cells specialise, how tissues respond to injury and how to assess reports of regeneration. Browse the library for independent publications and study resources."
+    },
+    {
+      "heading": "Conferences and events",
+      "body": "Institutions can propose a seminar, journal discussion or public education session through the collaboration form. Include the topic, host and proposed dates."
+    },
+    {
+      "heading": "Research ethics",
+      "body": "Before considering a study, ask who reviewed the protocol, how participants give consent and who will follow up on safety concerns."
+    }
+  ],
+  "faq": [],
+  "intro": "From a laboratory observation to a published study, the quality of the evidence depends on how a question is asked, tested and shared."
+}

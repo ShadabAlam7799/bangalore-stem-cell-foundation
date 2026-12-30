@@ -1,0 +1,22 @@
+{
+  "title": "International Patient FAQs",
+  "image": "desk",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [],
+  "faq": [
+    {
+      "heading": "Can I enquire in Arabic?",
+      "body": "Yes. Choose Arabic on the form. Confirm interpretation for any consultation separately with the provider."
+    },
+    {
+      "heading": "Should I book a flight after submitting?",
+      "body": "Wait for written confirmation from the clinical provider and check entry requirements before committing to travel."
+    },
+    {
+      "heading": "How do I share a medical report?",
+      "body": "Request a secure records channel from the receiving clinician. Do not include reports in this form."
+    }
+  ],
+  "intro": "Practical answers about language support, documents and travel planning."
+}

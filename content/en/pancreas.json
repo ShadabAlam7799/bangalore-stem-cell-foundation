@@ -1,0 +1,35 @@
+{
+  "title": "Diabetes & Pancreatic Stem Cell Research",
+  "image": "pancreas",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Understanding diabetes",
+      "body": "Insulin helps glucose enter cells. In type 1 diabetes the immune system attacks insulin-producing cells. In type 2, tissues respond less effectively to insulin and the body may struggle to produce enough."
+    },
+    {
+      "heading": "Pancreatic islets",
+      "body": "Islets are small groups of cells in the pancreas. Their beta cells release insulin in response to rising blood glucose."
+    },
+    {
+      "heading": "Beta-cell research",
+      "body": "Scientists study whether cells derived from stem cells can sense glucose and adjust insulin release. Timing matters as much as the amount released."
+    },
+    {
+      "heading": "Evidence and clinical studies",
+      "body": "Donor islet transplants and investigational stem cell-derived products have different sources and evidence. Compare study populations, glucose outcomes and duration of follow-up."
+    },
+    {
+      "heading": "Safety and limitations",
+      "body": "Immune rejection and the risks of immune suppression are important questions. Never change insulin or medication based on a research report. Speak to your diabetes team."
+    }
+  ],
+  "faq": [
+    {
+      "heading": "Does insulin production prove a lasting benefit?",
+      "body": "No. Researchers also need data on glucose control, side effects and durability."
+    }
+  ],
+  "intro": "Exploring pancreatic cell biology, insulin-producing cells and regenerative science in metabolic health."
+}

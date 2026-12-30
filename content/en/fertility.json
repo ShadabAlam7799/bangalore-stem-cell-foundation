@@ -1,0 +1,35 @@
+{
+  "title": "Infertility & Male Reproductive Health",
+  "image": "fertility",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Understanding infertility",
+      "body": "Infertility can involve factors in either partner, both partners or causes that remain unexplained. Assessment starts with a careful clinical history."
+    },
+    {
+      "heading": "Reproductive biology",
+      "body": "Sperm production depends on developing germ cells, neighbouring support cells and hormone signals. Researchers study these interactions in tissue models."
+    },
+    {
+      "heading": "Regenerative research",
+      "body": "Scientists examine how the environment around developing cells changes after injury. A laboratory marker of development cannot establish a chance of pregnancy."
+    },
+    {
+      "heading": "Sexual health and clinical care",
+      "body": "Erectile dysfunction and difficulty conceiving are distinct concerns. A urologist can explain the relevant assessment, including when semen analysis is appropriate for fertility concerns."
+    },
+    {
+      "heading": "Evidence, safety and limitations",
+      "body": "Investigational cell approaches require careful assessment of reproductive and long-term risks. Ask about established alternatives and protection of intimate health data."
+    }
+  ],
+  "faq": [
+    {
+      "heading": "Should I send test results with my enquiry?",
+      "body": "No. Share sensitive results only with a qualified provider through an agreed secure channel."
+    }
+  ],
+  "intro": "Exploring male reproductive biology, fertility research and emerging developments in regenerative medicine."
+}

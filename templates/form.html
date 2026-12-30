@@ -1,0 +1,24 @@
+<section id="enquiry" class="band soft"><div class="wrap form-layout">
+<div><div class="eyebrow">{{ pages.contact.title }}</div><h2>{{ patient if key=='international' else t('Send an enquiry','أرسل استفساراً') }}</h2>
+<p>{{ t('All fields are required. Please leave out diagnoses, medical records and identity documents.','جميع الحقول مطلوبة. يرجى عدم إدراج التشخيص أو السجلات الطبية أو وثائق الهوية.') }}</p>
+<p>{{ t('For appointments or secure record sharing, contact your healthcare provider directly.','للمواعيد أو مشاركة السجلات بأمان، تواصل مع مقدم الرعاية مباشرة.') }}</p></div>
+<form action="/api/enquiries" method="post">
+{% if key=='international' %}<input type="hidden" name="kind" value="international">{% else %}
+<label class="wide">{{ t('Enquiry type','نوع الاستفسار') }}<select name="kind"><option value="general">{{ contact }}</option><option value="research">{{ collab }}</option><option value="international">{{ patient }}</option></select></label>{% endif %}
+<label>{{ t('Full name','الاسم الكامل') }}<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label>
+<label>{{ t('Country','الدولة') }}<input name="country" autocomplete="country-name" list="countries" required minlength="2" maxlength="80"></label>
+<datalist id="countries">{% for k,code in gulf.items() %}<option data-id="{{ k }}" data-dial="+{{ code }}" value="{{ pages[k].title }}"></option>{% endfor %}<option value="{{ t('India','الهند') }}" data-dial="+91"></option></datalist>
+<label>{{ t('Email address','البريد الإلكتروني') }}<input name="email" dir="ltr" autocomplete="email" type="email" maxlength="254" required></label>
+<label>{{ t('Preferred language','اللغة المفضلة') }}<select name="language"><option value="en">English</option><option value="ar" {% if ar %}selected{% endif %}>العربية</option></select></label>
+<div class="tel wide">
+<label>{{ t('Country code','رمز البلد') }}<input dir="ltr" name="dial" placeholder="+91" autocomplete="tel-country-code" type="tel" pattern="\+[1-9][0-9]{0,3}" maxlength="5" required></label>
+<label>{{ t('Phone number','رقم الهاتف') }}<input name="phone" dir="ltr" inputmode="numeric" type="tel" pattern="[0-9]{6,14}" placeholder="{{ t('6–14 digits','٦ إلى ١٤ رقماً') }}" autocomplete="tel-national" required maxlength="14"></label></div>
+<label>{{ t('Area of interest','مجال الاهتمام') }}<select name="interest"><option value="other">{{ t('General / other','عام / آخر') }}</option>{% for id in areas %}<option value="{{ id }}">{{ short[id] }}</option>{% endfor %}</select></label>
+<label>{{ t('Preferred contact method','طريقة التواصل المفضلة') }}<select name="method"><option value="email">{{ t('Email','البريد الإلكتروني') }}</option><option value="phone">{{ t('Phone','الهاتف') }}</option></select></label>
+<label class="wide">{{ t('Message','الرسالة') }}<textarea name="message" required minlength="5" maxlength="1500" rows="5"></textarea></label>
+<input name="website" hidden tabindex="-1" autocomplete="off">
+<label class="wide consent"><input type="checkbox" name="consent" required><span>{{ t('I consent to BSCF storing my information and contacting me about this enquiry. I accept the','أوافق على حفظ معلوماتي والتواصل معي بشأن هذا الاستفسار وأقبل') }} <a href="{{ link('privacy') }}">{{ pages.privacy.title }}</a>.</span></label>
+<noscript>{{ t('Enable JavaScript to send your enquiry.','فعّل جافاسكربت لإرسال الاستفسار.') }}</noscript>
+<button class="btn" type="submit">{{ t('Submit enquiry','إرسال الاستفسار') }}{{ icon() }}</button>
+<output class="wide" role="status"></output>
+</form></div></section>

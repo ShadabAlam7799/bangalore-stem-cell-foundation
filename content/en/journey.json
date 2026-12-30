@@ -1,0 +1,22 @@
+{
+  "title": "International Patient Journey",
+  "image": "desk",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "01 · Ask a general question",
+      "body": "Tell us the topic and your preferred language. Keep reports, identification and medical history out of the initial enquiry."
+    },
+    {
+      "heading": "02 · Verify the consultation",
+      "body": "Ask the receiving provider for written confirmation of the clinician, location, costs, secure records process and language assistance."
+    },
+    {
+      "heading": "03 · Plan the return",
+      "body": "Agree on a follow-up contact, request a summary for your usual doctor and check the timing of return travel with the clinical team."
+    }
+  ],
+  "faq": [],
+  "intro": "Plan each stage of your enquiry, from the first question to arrangements for returning home."
+}

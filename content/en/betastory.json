@@ -1,0 +1,18 @@
+{
+  "title": "How beta cells respond to a meal",
+  "image": "pancreas",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "A changing signal",
+      "body": "After a meal, blood glucose can rise. Beta cells sense the change and release insulin, which helps other cells take up glucose."
+    },
+    {
+      "heading": "Why timing matters",
+      "body": "In a cell model, detecting insulin is only the first question. Researchers also look for a response that rises and falls with glucose levels."
+    }
+  ],
+  "faq": [],
+  "intro": "The pancreas adjusts insulin release as glucose levels change. Tiny groups of cells help coordinate that response."
+}

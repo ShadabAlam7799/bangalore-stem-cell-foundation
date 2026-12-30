@@ -1,0 +1,65 @@
+content:
+  - name: english
+    label: English pages
+    path: content/en
+    type: collection
+    extension: json
+    format: json
+    create: false
+    delete: false
+    fields:
+      - {name: title, label: Page title, type: string, required: true}
+      - {name: intro, label: Introduction, type: text, required: true}
+      - {name: seo_title, label: SEO title override, type: string}
+      - {name: description, label: Search description override, type: text}
+      - {name: published, label: Publication date (YYYY-MM-DD), type: string, required: true}
+      - {name: updated, label: Last update (YYYY-MM-DD), type: string, required: true}
+      - name: image
+        type: select
+        required: true
+        options:
+          values: [cell, neuro, pancreas, fertility, skin, lab, dish, desk, city]
+      - name: sections
+        type: object
+        list: true
+        fields:
+          - {name: heading, type: string, required: true}
+          - {name: body, type: text, required: true}
+      - name: faq
+        type: object
+        list: true
+        fields:
+          - {name: heading, label: Question, type: string, required: true}
+          - {name: body, label: Answer, type: text, required: true}
+  - name: arabic
+    label: الصفحات العربية
+    path: content/ar
+    type: collection
+    extension: json
+    format: json
+    create: false
+    delete: false
+    fields:
+      - {name: title, label: Page title, type: string, required: true}
+      - {name: intro, label: Introduction, type: text, required: true}
+      - {name: seo_title, label: SEO title override, type: string}
+      - {name: description, label: Search description override, type: text}
+      - {name: published, label: Publication date (YYYY-MM-DD), type: string, required: true}
+      - {name: updated, label: Last update (YYYY-MM-DD), type: string, required: true}
+      - name: image
+        type: select
+        required: true
+        options:
+          values: [cell, neuro, pancreas, fertility, skin, lab, dish, desk, city]
+      - name: sections
+        type: object
+        list: true
+        fields:
+          - {name: heading, type: string, required: true}
+          - {name: body, type: text, required: true}
+      - name: faq
+        type: object
+        list: true
+        fields:
+          - {name: heading, label: Question, type: string, required: true}
+          - {name: body, label: Answer, type: text, required: true}

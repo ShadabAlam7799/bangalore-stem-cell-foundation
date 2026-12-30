@@ -1,0 +1,18 @@
+{
+  "title": "How to read a clinical trial announcement",
+  "image": "dish",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Find the identifier",
+      "body": "Look up the trial number in a public registry. Check whether the goal is safety, feasibility or a specific benefit and whether results have been posted."
+    },
+    {
+      "heading": "Compare with the headline",
+      "body": "If the report highlights one outcome, compare it with the original primary outcome. Look for side effects and the number of people included in the analysis."
+    }
+  ],
+  "faq": [],
+  "intro": "A new trial announcement usually signals a question scientists intend to answer. Results may still be years away."
+}

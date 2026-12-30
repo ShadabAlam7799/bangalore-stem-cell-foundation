@@ -1,0 +1,67 @@
+<section class="hero" aria-label="{{ t('Foundation highlights','أبرز المواضيع') }}">
+<div class="wrap hero-inner">
+<div aria-live="polite">
+{% for k in ['home','research','international'] %}
+<div class="slide" {% if not loop.first %}hidden{% endif %}>
+<img class="backdrop" src="{{ img(pages[k].image) }}" alt="{{ alt(pages[k].image) }}" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+<div class="hero-content">
+<div class="eyebrow">{{ org }}</div>
+{% if loop.first %}
+<h1>{{ t('Advancing Stem Cell','نطوّر علوم') }}<br>{{ t('Science for a','الخلايا الجذعية من أجل') }}<br><em>{{ t('Healthier Tomorrow.','غدٍ أكثر صحة.') }}</em></h1>
+{% else %}
+<h2>{{ t('Driving Scientific Progress.','نحو تقدم علمي مستمر.') if k=='research' else t('International Patient Support in Bangalore, India.','دعم المرضى الدوليين في بنغالور، الهند.') }}</h2>
+{% endif %}
+<p>{{ pages[k].intro }}</p>
+<div class="actions">
+{% if loop.first %}{{ btn('focus',t('Explore Our Focus Areas','استكشف مجالاتنا')) }}{{ btn('about',discover,'btn outline') }}
+{% elif k=='research' %}{{ btn('research') }}{{ btn('publications','','btn outline') }}
+{% else %}{{ btn('international',patient,'btn','#enquiry') }}{{ btn('gcc','','btn outline') }}{% endif %}
+</div></div></div>
+{% endfor %}
+</div>
+<div class="hero-foot">
+<a href="#focus" class="scroll-link"><span>{{ icon('scroll',16) }}</span>{{ t('Scroll to explore','مرّر للاستكشاف') }}</a>
+<div class="controls"><span id="count">01</span><span class="track"></span><span>03</span>
+<button id="prev" aria-label="{{ t('Previous slide','الشريحة السابقة') }}">{{ icon() }}</button><button id="next" aria-label="{{ t('Next slide','الشريحة التالية') }}">{{ icon() }}</button></div>
+</div>
+</div></section>
+<section id="focus" class="band dark"><div class="wrap">
+<div class="eyebrow">{{ pages.focus.title }}</div>
+<div class="spread"><h2>{{ t('Our Signature Areas of Scientific Focus','مجالات اهتمامنا العلمية الأربعة') }}</h2>{{ btn('focus',t('View all focus areas','جميع المجالات'),'textlink') }}</div>
+{{ cards(areas,'four') }}</div></section>
+<section class="band paper"><div class="wrap split">
+{{ picture('lab') }}
+<div><div class="eyebrow">{{ pages.about.title }}</div>
+<h2>{{ t('Advancing Science Through Research and Innovation.','النهوض بالعلم من خلال البحث والابتكار.') }}</h2>
+<p>{{ pages.about.intro }}</p><p>{{ pages.about.sections[0].body }}</p>{{ btn('about',discover) }}</div>
+</div></section>
+<section class="band dark"><div class="wrap split">
+<div><div class="eyebrow">{{ pages.science.title }}</div><h2>{{ t('Understanding the Science of Regeneration.','فهم علم التجدد.') }}</h2>
+{{ btn('science',t('Explore Stem Cell Science','استكشف علوم الخلايا الجذعية'),'textlink') }}</div>{{ listing(science) }}
+</div></section>
+<section class="band paper"><div class="wrap split"><div>
+<div class="eyebrow">{{ pages.research.title }}</div><h2>{{ t('Driving Scientific Progress.','نحو تقدم علمي مستمر.') }}</h2>
+<p>{{ pages.research.intro }}</p>{{ listing(studies) }}{{ btn('research',t('Explore Research','استكشف الأبحاث'),'textlink') }}</div>
+{{ picture('dish') }}</div></section>
+<section class="dark"><div class="wrap split twin">
+{% for k in ['leadership','clinical'] %}<div>
+<div class="eyebrow">{{ pages[k].title }}</div>
+<h2>{{ t('Our Scientific Leadership.','قيادتنا العلمية.') if loop.first else t('Evidence, Safety and Responsible Innovation.','الأدلة والسلامة والابتكار المسؤول.') }}</h2>
+<p>{{ pages[k].intro }}</p>
+{{ btn(k,t('Meet Our Team','تعرّف إلى فريقنا') if loop.first else t('Explore Clinical Information','استكشف المعلومات السريرية'),'textlink') }}</div>{% endfor %}
+</div></section>
+<section class="paper band"><div class="wrap split">{{ picture('desk') }}<div>
+<div class="eyebrow">{{ pages.international.title }}</div><h2>{{ t('International Patient Support in Bangalore, India.','دعم المرضى الدوليين في بنغالور، الهند.') }}</h2>
+<p>{{ pages.international.intro }}</p>
+{{ listing(['journey','ifaq']) }}{{ btn('international',patient,'btn','#enquiry') }}</div></div></section>
+<section class="band soft"><div class="wrap">
+<div class="eyebrow">{{ pages.gcc.title }}</div><h2>{{ t('Dedicated Support for Patients from the Middle East and GCC.','دعم مخصص لمرضى الشرق الأوسط ودول الخليج.') }}</h2>
+{{ listing(gulf,'countries') }}{{ btn('gcc',t('Explore GCC Patient Desk','تعرّف إلى مكتب الخليج'),'textlink') }}
+</div></section>
+<section class="city band"><div class="wrap">
+<div class="eyebrow">{{ pages.travel.title }}</div><h2>{{ t('Bangalore as a Healthcare Destination','بنغالور وجهة للرعاية الصحية') }}</h2>
+<p>{{ pages.travel.intro }}</p>{{ btn('travel',t('Discover Bangalore','اكتشف بنغالور')) }}
+</div></section>
+<section class="band paper"><div class="wrap">
+<div class="eyebrow">{{ t('Knowledge Centre','مركز المعرفة') }}</div><div class="spread"><h2>{{ t('Research, Knowledge and Insights.','أبحاث ومعارف ورؤى.') }}</h2>{{ btn('insights',t('All insights','جميع المقالات'),'textlink') }}</div>
+{{ cards(articles) }}</div></section>

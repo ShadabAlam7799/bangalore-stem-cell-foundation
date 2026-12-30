@@ -1,0 +1,22 @@
+{
+  "title": "Clinical Information",
+  "image": "dish",
+  "published": "2026-12-30",
+  "updated": "2026-12-30",
+  "sections": [
+    {
+      "heading": "Established care",
+      "body": "Blood-forming stem cell transplants are used for certain blood disorders and cancers. A specialist assesses the indication and the risks for each person."
+    },
+    {
+      "heading": "Under investigation",
+      "body": "Success in one tissue cannot establish benefit in another. Our four focus areas describe scientific questions. This site offers no cell procedures or trial enrolment."
+    },
+    {
+      "heading": "Before considering a study",
+      "body": "Ask for the public trial record, independent ethics review, alternatives, full costs and a plan for follow-up. Discuss possible harms including infection and unwanted immune reactions with your doctor."
+    }
+  ],
+  "faq": [],
+  "intro": "Evidence, safety and responsible innovation start with knowing which uses of cells are established and which are still being studied."
+}
