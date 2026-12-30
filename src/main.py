@@ -2,12 +2,17 @@ import sys
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, ValidationError
 
 if sys.platform == "emscripten":
     from pyodide.ffi import JsException as StorageError
+
+    from assistant import Question, chat_events
 else:
     from sqlite3 import Error as StorageError
+
+    from .assistant import Question, chat_events
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -39,8 +44,7 @@ async def health():
     return {"status": "ok"}
 
 
-@app.post("/api/enquiries", status_code=201)
-async def submit(request: Request):
+async def read_submission(request: Request, model, limit_name: str, size: int):
     if request.headers.get("sec-fetch-site", "same-origin") != "same-origin":
         raise HTTPException(403)
     if (
@@ -54,20 +58,39 @@ async def submit(request: Request):
         from pyodide.ffi import to_js
 
         ip = request.headers.get("cf-connecting-ip", "local")
-        result = await env.ENQUIRY_LIMIT.limit(
+        result = await getattr(env, limit_name).limit(
             to_js({"key": ip}, dict_converter=Object.fromEntries)
         )
         if not result.success:
             raise HTTPException(429)
     body = bytearray()
     async for chunk in request.stream():
-        if len(body) + len(chunk) > 16384:
+        if len(body) + len(chunk) > size:
             raise HTTPException(413)
         body.extend(chunk)
     try:
-        data = Enquiry.model_validate_json(body)
+        return model.model_validate_json(body)
     except ValidationError:
-        raise HTTPException(422, "Invalid enquiry") from None
+        raise HTTPException(422, "Invalid submission") from None
+
+
+@app.post("/api/chat")
+async def answer(request: Request):
+    question = await read_submission(request, Question, "CHAT_LIMIT", 4096)
+    return StreamingResponse(
+        chat_events(question, request.scope.get("env")),
+        media_type="application/x-ndjson",
+        headers={
+            "Cache-Control": "no-store, no-transform",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
+
+
+@app.post("/api/enquiries", status_code=201)
+async def submit(request: Request):
+    data = await read_submission(request, Enquiry, "ENQUIRY_LIMIT", 16384)
+    env = request.scope.get("env")
     if not data.consent or len(data.dial + data.phone) > 16:
         raise HTTPException(422, "Invalid enquiry")
     values = (

@@ -2,11 +2,15 @@
   "title": "Cookie Policy",
   "image": "cell",
   "published": "2026-12-30",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "sections": [
     {
       "heading": "Language and navigation",
       "body": "The selected language is part of the page address. Forms send data only when submitted. Our hosting provider may use technical measures for security and traffic management."
+    },
+    {
+      "heading": "Assistant preferences",
+      "body": "The assistant uses temporary browser storage in this tab for your country, selected topics and recent guidance. It does not save your typed questions in that storage. Saved context expires after 30 minutes and is discarded on the next page load. Choose Clear chat to remove it sooner."
     },
     {
       "heading": "Your browser",

@@ -13,6 +13,7 @@
     {"binding": "DB", "database_name": "bscf-enquiries", "database_id": "83958894-4ac6-4013-8901-c22baf2932b9"}
   ],
   "ratelimits": [
+    {"name": "CHAT_LIMIT", "namespace_id": "1002", "simple": {"limit": 15, "period": 60}},
     {"name": "ENQUIRY_LIMIT", "namespace_id": "1001", "simple": {"limit": 5, "period": 60}}
   ]
 }

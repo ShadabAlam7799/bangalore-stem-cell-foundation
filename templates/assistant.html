@@ -1,0 +1,50 @@
+<button type="button" id="patient-launch" aria-haspopup="dialog" aria-controls="patient-dialog"
+    aria-label="{{ t('Open patient assistant','افتح مساعد المرضى') }}" hidden>
+  {{ icon('chat',25) }}<span>{{ t('Patient Assistant','مساعد المرضى') }}</span>
+</button>
+<dialog id="patient-dialog" aria-labelledby="assistant-title"
+    data-country="{{ key if key in gulf else '' }}"
+    data-topic="{{ topic if topic in areas else 'doctor' if key=='leadership' else 'travel' if key in visit or key in gulf else 'enquiry' if key in ['gcc','international','contact'] else 'focus' if key=='focus' else '' }}">
+  <div class="chat-top">
+    <img src="/static/mark.svg" width="38" height="38" alt="">
+    <div><strong id="assistant-title" data-label="title"></strong><small data-label="subtitle"></small></div>
+    <button id="assistant-switch" type="button"></button>
+    <button id="assistant-close" type="button" data-aria="close" autofocus>{{ icon('close',19) }}</button>
+  </div>
+  <div class="chat-region">
+    {{ icon('globe',17) }}
+    <select id="assistant-country" data-aria="country">
+      <option value="" data-label="country"></option>
+      {% for id in gulf %}<option value="{{ id }}" data-label="{{ id }}"></option>{% endfor %}
+    </select>
+    <span class="time-pair"></span>
+  </div>
+  <div class="chat-welcome">
+    <div class="chat-intro">
+      <h2 id="chat-greeting"></h2>
+      <p data-label="intro"></p>
+    </div>
+    <button class="chat-option start" type="button" data-start-chat>{{ icon('chat',22) }}<span data-label="start"></span>{{ icon('arrow') }}</button>
+    <a class="chat-option" data-enquiry href="{{ link('international') }}#enquiry">{{ icon('form',22) }}<span data-label="form"></span>{{ icon('arrow') }}</a>
+    <button class="chat-option" type="button" disabled>{{ icon('chat',22) }}<span data-label="whatsapp"></span><small data-label="soon"></small></button>
+    <button class="chat-option" type="button" disabled>{{ icon('phone',22) }}<span data-label="call"></span><small data-label="soon"></small></button>
+  </div>
+  <div id="conversation" hidden>
+    <div class="chat-toolbar">
+      <button type="button" id="chat-menu">{{ icon('arrow',16) }}<span data-label="menu"></span></button>
+      <button type="button" id="chat-clear">{{ icon('reset',15) }}<span data-label="reset"></span></button>
+    </div>
+    <div class="chat-scroll">
+      <div id="chat-log" role="log" aria-live="polite" aria-relevant="additions"></div>
+      <div id="chat-prompts"></div>
+      <div id="chat-status" role="status"></div>
+    </div>
+    <a class="chat-enquiry" data-enquiry href="{{ link('international') }}#enquiry">{{ icon('form',16) }}<span data-label="form"></span>{{ icon('arrow',18) }}</a>
+    <form id="chat-compose" method="dialog">
+      <textarea rows="1" maxlength="600" required data-aria="ask" dir="auto"></textarea>
+      <button type="submit" data-aria="send">{{ icon('send',21) }}</button>
+      <button id="chat-stop" type="button" data-aria="stop" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect width="12" height="12" x="2" y="2" rx="2" fill="currentColor"/></svg></button>
+    </form>
+  </div>
+  <div class="chat-notice"><span data-label="notice"></span> <a data-label="privacy" href="{{ link('privacy') }}"></a></div>
+</dialog>

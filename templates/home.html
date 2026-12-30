@@ -55,6 +55,27 @@
 <div class="eyebrow">{{ pages.international.title }}</div><h2>{{ t('International Patient Support in Bangalore, India.','دعم المرضى الدوليين في بنغالور، الهند.') }}</h2>
 <p>{{ pages.international.intro }}</p>
 {{ listing(['journey','ifaq']) }}{{ btn('international',patient,'btn','#enquiry') }}</div></div></section>
+<section class="band concierge" id="patient-assistant" hidden>
+  <div class="wrap split">
+    <div>
+      <div class="eyebrow">{{ t('GCC patient assistant','مساعد المرضى من دول الخليج') }}</div>
+      <h2>{{ t('Plan your visit in your own language.','خطّط لزيارتك بلغتك.') }}</h2>
+      <p>{{ t('Ask our AI assistant about the four focus areas, documents or travel to Bangalore. Start in English or Arabic.','اسأل مساعدنا الذكي عن مجالات البحث الأربعة أو المستندات أو السفر إلى بنغالور. ابدأ بالعربية أو الإنجليزية.') }}</p>
+      <button class="btn" type="button" data-start-chat aria-haspopup="dialog">{{ icon('chat',23) }}{{ t('Start a conversation','ابدأ المحادثة') }}</button>
+    </div>
+    <div class="time-card">
+      <div class="time-header">{{ icon('globe',23) }} {{ t('Plan a call to Bangalore','خطّط لمكالمة مع بنغالور') }}</div>
+      <div class="city-times">
+        <div><span data-local-city></span><strong dir="ltr" data-local-time></strong></div>
+        <span aria-hidden="true"></span>
+        <div><span>{{ t('Bangalore','بنغالور') }} <small id="day-offset"></small></span><strong dir="ltr" data-india-time></strong></div>
+      </div>
+      <label>{{ t('Compare local time in','قارن التوقيت المحلي في') }}
+        <select id="compare-country">{% for id in gulf %}<option value="{{ id }}">{{ pages[id].title }}</option>{% endfor %}</select>
+      </label>
+    </div>
+  </div>
+</section>
 <section class="band soft"><div class="wrap">
 <div class="eyebrow">{{ pages.gcc.title }}</div><h2>{{ t('Dedicated Support for Patients from the Middle East and GCC.','دعم مخصص لمرضى الشرق الأوسط ودول الخليج.') }}</h2>
 {{ listing(gulf,'countries') }}{{ btn('gcc',t('Explore GCC Patient Desk','تعرّف إلى مكتب الخليج'),'textlink') }}

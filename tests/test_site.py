@@ -118,6 +118,10 @@ def test_content_and_sitemap(tmp_path, monkeypatch):
         assert page.html["lang"] == ("ar" if ar else "en")
         assert page.html["dir"] == ("rtl" if ar else "ltr")
         assert len(page.find_all("h1")) == 1
+        assert len(page.select("#patient-launch")) == 1
+        assert len(page.select("#patient-dialog button[disabled]")) == 2
+        assert not page.select("#patient-dialog a[href^='tel:']")
+        assert bool(page.select("#patient-assistant")) == (path in {"/", "/ar/"})
         assert page.select_one('link[rel="canonical"]')["href"] == build.ROOT + path
         assert page.select_one('meta[name="description"]')["content"]
         assert {a["hreflang"] for a in page.select("link[hreflang]")} == {

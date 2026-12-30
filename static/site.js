@@ -65,7 +65,7 @@ filters.forEach(
     }),
 );
 
-const form = one("form");
+const form = one("#enquiry form");
 if (form) {
   const fields = form.elements;
   const params = new URLSearchParams(location.search);

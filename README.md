@@ -1,6 +1,6 @@
 # Bangalore Stem Cell Foundation
 
-Bilingual website for the [BSCF blueprint](website-plan.md). English starts at `/` and Arabic at `/ar/`. The 43 routes in each language render to static HTML. FastAPI handles enquiry submissions. Cloudflare serves the pages and sends only API traffic to its Python Worker.
+Bilingual website for the [BSCF blueprint](website-plan.md). English starts at `/` and Arabic at `/ar/`. The 43 routes in each language render to static HTML. FastAPI handles enquiries and the [GCC patient assistant](docs/assistant.md). Cloudflare serves the pages and sends only API traffic to its Python Worker.
 
 ## Run locally
 
@@ -18,7 +18,9 @@ uv run python -m pytest -q
 uv run ruff check build.py local.py src tests
 ```
 
-Tests exercise validation, persistence, abuse controls, links, fragments, asset paths, metadata, sitemap and language parity. They use a temporary database and temporary build directory.
+Tests exercise validation, persistence, abuse controls, links, fragments, asset paths, metadata, sitemap, language parity and streaming chat. They use a temporary database, a temporary build directory and simulated provider responses.
+
+The assistant can answer common questions in guide mode without a key. To use DeepSeek, configure the `DEEPSEEK_API_KEY` Worker secret. For local development see the [assistant configuration and provider guide](docs/assistant.md).
 
 ## Cloudflare Workers
 
@@ -32,12 +34,12 @@ uv run --with nodejs-wheel pywrangler d1 migrations apply bscf-enquiries --local
 uv run --with nodejs-wheel pywrangler dev
 ```
 
-Visit [the Worker preview](http://localhost:8787/) and check [/api/health](http://localhost:8787/api/health). The zero UUID in `wrangler.jsonc` is a local placeholder. The preview database is separate from SQLite and production. See Cloudflare’s [FastAPI integration](https://developers.cloudflare.com/workers/languages/python/packages/fastapi/) and [D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/).
+Visit [the Worker preview](http://localhost:8787/) and check [/api/health](http://localhost:8787/api/health). This repository already has a D1 binding. The local preview database is separate from SQLite and production. See Cloudflare’s [FastAPI integration](https://developers.cloudflare.com/workers/languages/python/packages/fastapi/) and [D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/).
 
 ### Production setup
 
 1. Complete the [launch checklist](docs/operations.md) and identify the Cloudflare account that will hold enquiries. Keep previews private while awaiting approval.
-2. Run `uv run --with nodejs-wheel pywrangler login` and `uv run --with nodejs-wheel pywrangler d1 create bscf-enquiries`. Replace the placeholder database ID in the existing **DB** binding with the returned UUID. Avoid duplicate bindings. Keep credentials outside Git.
+2. Run `uv run --with nodejs-wheel pywrangler login`. Reuse the existing **DB** binding for this project. For a new installation in a different account, create a separate database and replace the binding ID. Keep credentials outside Git.
 3. Confirm the canonical origin. It defaults to `https://bangalorestemcellfoundation.com`. Set `SITE_URL` before building if the production origin differs.
 4. For an approved release, run the following from the Linux checkout.
 
@@ -49,7 +51,7 @@ uv run --with nodejs-wheel pywrangler d1 migrations apply bscf-enquiries --remot
 uv run --with nodejs-wheel pywrangler deploy
 ```
 
-5. In the Worker dashboard connect the approved custom domain, check its TLS certificate, enforce HTTPS and verify the alternate hostname redirects. Verify both languages, the sitemap, a test enquiry and its D1 row. Remove test data. Git pushes do not automatically publish this site.
+5. In the Worker dashboard connect the approved custom domain, check its TLS certificate, enforce HTTPS and verify the alternate hostname redirects. Verify both languages, the sitemap, a test enquiry and its D1 row. Remove test data. This repository uses Cloudflare Workers Builds on pushes to main, so a manual deploy is only needed for installations without that integration.
 
 ## Project guide
 

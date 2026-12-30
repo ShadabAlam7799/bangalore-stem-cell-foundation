@@ -1,0 +1,560 @@
+/* Persistent entry point. Inline-end follows the site language. */
+#patient-launch {
+  position: fixed;
+  z-index: 9;
+  inset-inline-end: 24px;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: #092f2b;
+  color: #fffdf6;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 0 22px;
+  min-height: 56px;
+  border: 1px solid var(--gold);
+  border-radius: 40px;
+  box-shadow: 0 5px 26px #021b1930;
+}
+#patient-launch:hover {
+  background: #154b42;
+}
+#patient-launch svg {
+  color: var(--gold);
+}
+body:has(#patient-dialog[open]) {
+  overflow: hidden;
+}
+body:has(#patient-dialog[open]) #patient-launch,
+body:has(#navigation.open) #patient-launch {
+  visibility: hidden;
+}
+body:has(#patient-launch:not([hidden])) .hero-foot {
+  padding-inline-end: max(0px, calc(260px - var(--edge)));
+}
+footer .legal {
+  padding-bottom: 106px;
+}
+html {
+  scroll-padding-bottom: 90px;
+}
+
+/* Home page Gulf time comparison */
+.concierge {
+  background:
+    radial-gradient(ellipse at bottom right, #154740, transparent 68%),
+    var(--dark);
+}
+.concierge p {
+  max-width: 48ch;
+}
+.concierge .btn svg {
+  color: var(--ink);
+}
+.time-card {
+  border: 1px solid #e6c58e61;
+  border-radius: 10px;
+  padding: clamp(22px, 3.2vw, 52px);
+  background: #061b1970;
+}
+.time-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--gold);
+}
+.city-times {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  margin-block: 32px;
+}
+.city-times > span {
+  flex: 1;
+  height: 1px;
+  background: #e6c58e69;
+}
+.city-times > div {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--text);
+}
+.city-times strong {
+  font:
+    500 clamp(40px, 4.5vw, 76px)/1 Cormorant,
+    Georgia,
+    serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: #fff;
+}
+.time-card select {
+  background: #112f2b;
+  border-color: #64827b;
+  color: #fff;
+  cursor: pointer;
+}
+
+/* Native dialog keeps keyboard focus and Escape handling within the panel. */
+#patient-dialog {
+  --sans: Inter, Noto, sans-serif;
+  --serif: Cormorant, Georgia, serif;
+  position: fixed;
+  inset: auto;
+  inset-inline-end: 24px;
+  bottom: 24px;
+  margin: 0;
+  border: 1px solid #9f875a70;
+  border-radius: 20px;
+  padding: 0;
+  height: min(690px, calc(100dvh - 48px));
+  width: min(430px, calc(100vw - 36px));
+  max-width: none;
+  max-height: none;
+  overflow: hidden;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--paper);
+  font: 400 14px/1.55 var(--sans);
+  box-shadow: 0 22px 75px #00151150;
+}
+#patient-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  animation: reveal 0.23s ease-out;
+}
+@media (min-width: 671px) {
+  html[dir="ltr"] #patient-dialog {
+    left: auto;
+    right: 24px;
+  }
+  html[dir="rtl"] #patient-dialog {
+    right: auto;
+    left: 24px;
+  }
+}
+#patient-dialog[dir="rtl"] {
+  --sans: Noto, Inter, sans-serif;
+  --serif: var(--sans);
+  line-height: 1.8;
+}
+#patient-dialog::backdrop {
+  background: rgba(0, 18, 16, 0.22);
+}
+#patient-dialog :is(p, small) {
+  color: #405855;
+  line-height: 1.6;
+}
+#patient-dialog [disabled] {
+  cursor: default;
+}
+#patient-dialog button:focus-visible,
+#patient-dialog a:focus-visible {
+  outline-offset: 1px;
+}
+.chat-top,
+.chat-region,
+.chat-option,
+.chat-toolbar,
+.chat-toolbar button,
+.chat-enquiry {
+  display: flex;
+  align-items: center;
+}
+.chat-top {
+  background: var(--ink);
+  color: #fff;
+  gap: 10px;
+  padding: 18px 14px 18px 19px;
+}
+.chat-top div {
+  flex: 1;
+}
+.chat-top strong {
+  font-size: 15px;
+  font-weight: 550;
+}
+#patient-dialog .chat-top small {
+  display: block;
+  color: var(--gold);
+  font-size: 11px;
+}
+.chat-top button {
+  min-height: 36px;
+  padding: 0 7px;
+  font-size: 13px;
+}
+.chat-top button:hover {
+  color: var(--gold);
+}
+#assistant-switch {
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+}
+.chat-region {
+  background: #e8ede7;
+  gap: 7px;
+  padding: 6px 18px;
+  font-size: 11px;
+  flex-wrap: wrap;
+}
+.chat-region select {
+  width: auto;
+  max-width: 49%;
+  border: none;
+  margin: 0;
+  padding: 7px 1px;
+  font-size: 13px;
+  font-weight: 550;
+  background: transparent;
+  cursor: pointer;
+}
+.time-pair {
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+}
+.chat-welcome {
+  overflow: auto;
+  padding: 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 11px;
+}
+.chat-intro {
+  margin-bottom: 13px;
+}
+.chat-intro h2 {
+  font: 550 36px/1.1 var(--serif);
+  margin-bottom: 12px;
+}
+#patient-dialog[dir="rtl"] .chat-intro h2 {
+  font: 550 25px/1.6 var(--sans);
+}
+.chat-intro p {
+  margin: 0;
+}
+.chat-option {
+  flex-shrink: 0;
+  text-align: start;
+  border: 1px solid #cfd8d4;
+  border-radius: 11px;
+  background: white;
+  gap: 12px;
+  padding: 14px;
+  min-height: 56px;
+  font-weight: 550;
+  font-size: 14px;
+}
+.chat-option .arrow,
+.chat-option small,
+.chat-enquiry .arrow {
+  margin-inline-start: auto;
+}
+.chat-option.start {
+  background: #0b3731;
+  color: #fff;
+}
+.chat-option.start .icon {
+  color: var(--gold);
+}
+.chat-option:not([disabled]):hover {
+  border-color: #98743d;
+  background: #eef3ed;
+}
+.chat-option.start:hover {
+  background: #134e46;
+}
+.chat-option[disabled] {
+  background: none;
+  color: #5d706d;
+  font-weight: 400;
+  border-color: #dfe3de;
+}
+.chat-option small {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.chat-notice {
+  border-top: 1px solid #dce2db;
+  padding: 12px 20px 16px;
+  font-size: 11.5px;
+  color: #50605d;
+  line-height: 1.55;
+}
+.chat-notice a,
+.chat-message a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  color: #215e54;
+}
+#conversation {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.chat-toolbar {
+  padding: 6px 19px;
+  justify-content: space-between;
+}
+.chat-toolbar button {
+  min-height: 30px;
+  font-size: 12px;
+  color: #425a54;
+  gap: 7px;
+}
+.chat-toolbar .arrow {
+  rotate: 180deg;
+}
+.chat-scroll {
+  position: relative;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 6px 18px 14px;
+  flex: 1;
+}
+.chat-hello {
+  font-size: 15px;
+  font-weight: 500;
+  padding-bottom: 8px;
+}
+.chat-message {
+  padding: 12px 15px;
+  max-width: 94%;
+  margin: 10px 0;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.chat-message.reply {
+  background: white;
+  border: 1px solid #dce3df;
+  border-start-start-radius: 2px;
+}
+#patient-dialog .chat-message p {
+  color: var(--ink);
+  margin: 0;
+}
+#patient-dialog .chat-message p + p {
+  margin-top: 12px;
+}
+#patient-dialog .chat-message small {
+  color: #835b1d;
+  font-size: 11px;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 4px;
+}
+.chat-message a {
+  display: block;
+  margin-top: 8px;
+}
+.chat-message.reply p {
+  animation: reveal 0.22s ease-out;
+}
+.chat-message.mine {
+  width: fit-content;
+  background: #103f38;
+  color: white;
+  margin-inline-start: auto;
+  border-start-end-radius: 2px;
+  white-space: pre-wrap;
+}
+#chat-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 8px;
+}
+#chat-prompts button {
+  font-size: 13px;
+  color: #164c44;
+  border: 1px solid #acc0b7;
+  text-align: start;
+  background: #fff;
+  border-radius: 17px;
+  padding: 8px 13px;
+}
+#chat-prompts button:hover {
+  background: #e4eee9;
+}
+#chat-status:not(:empty) {
+  padding: 8px 0;
+  color: #644413;
+}
+.chat-enquiry {
+  margin: 0 17px;
+  gap: 8px;
+  font-weight: 550;
+  font-size: 13px;
+  padding: 10px 2px;
+  color: #155548;
+  border-top: 1px solid #dce2db;
+}
+#chat-compose {
+  display: flex;
+  margin: 0 16px 12px;
+  gap: 6px;
+  align-items: center;
+  border: 1px solid #a1b6af;
+  border-radius: 25px;
+  background: white;
+  padding: 5px;
+}
+#chat-compose:focus-within {
+  border-color: #92601f;
+  box-shadow: 0 0 0 1px #92601f;
+}
+#chat-compose textarea {
+  margin: 0;
+  background: none;
+  font: 400 16px/1.45 var(--sans);
+  padding: 7px 10px;
+  border: 0;
+  outline: 0;
+  resize: none;
+  field-sizing: content;
+  max-height: 80px;
+  min-height: 38px;
+}
+#chat-compose button {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  background: #0b3731;
+  color: white;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+@media (max-width: 900px) {
+  #patient-launch {
+    inset-inline-end: 16px;
+    bottom: calc(15px + env(safe-area-inset-bottom));
+    width: 54px;
+    min-height: 54px;
+    padding: 0;
+    justify-content: center;
+  }
+  #patient-launch span {
+    display: none;
+  }
+  body:has(#patient-launch:not([hidden])) .hero-foot {
+    padding-inline-end: 68px;
+  }
+  .city-times {
+    gap: 12px;
+  }
+}
+@media (max-width: 670px) {
+  .hero-inner {
+    min-height: calc(100svh - var(--bar));
+    padding: clamp(110px, calc(100svh - 610px), 305px) 0 96px;
+  }
+  .slide .backdrop,
+  .slide:not(:first-child) .backdrop {
+    height: clamp(180px, calc(100svh - 380px), 53%);
+  }
+  #patient-dialog {
+    inset: 0;
+    width: 100%;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+  .chat-top {
+    padding-top: calc(15px + env(safe-area-inset-top));
+  }
+  .chat-notice {
+    padding-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .chat-welcome {
+    padding: 20px 17px;
+  }
+  .chat-region {
+    gap: 4px;
+    padding-inline: 12px;
+  }
+  .chat-region select {
+    font-size: 12px;
+    max-width: 45%;
+  }
+  .time-pair {
+    font-size: 10.5px;
+  }
+  .controls {
+    gap: 8px;
+  }
+  .track {
+    width: clamp(32px, 12vw, 60px);
+  }
+}
+@media (max-width: 375px) {
+  .controls .track,
+  .controls span {
+    display: none;
+  }
+  .chat-top {
+    gap: 5px;
+    padding-inline: 10px;
+  }
+  .chat-top strong {
+    font-size: 13px;
+  }
+  .chat-top img {
+    width: 30px;
+    height: 30px;
+  }
+  .chat-option {
+    font-size: 13px;
+    gap: 7px;
+    padding: 10px;
+  }
+  .chat-region svg {
+    display: none;
+  }
+  .chat-intro h2 {
+    font-size: 31px;
+  }
+}
+@media (max-width: 360px) {
+  .hero .actions {
+    gap: 6px;
+  }
+  .hero .btn {
+    padding-inline: 9px;
+  }
+  .hero .btn .icon {
+    display: none;
+  }
+}
+@media (max-height: 550px) {
+  .chat-top {
+    padding-block: 6px;
+  }
+  .chat-region,
+  .chat-toolbar,
+  .chat-notice {
+    padding-block: 2px;
+  }
+  #chat-compose {
+    margin-bottom: 4px;
+  }
+  .chat-enquiry {
+    padding-block: 5px;
+  }
+}
+@media (max-height: 700px) and (max-width: 670px) {
+  .slide .backdrop,
+  .slide:not(:first-child) .backdrop {
+    mask-image: linear-gradient(0deg, transparent 12%, #000 66%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #patient-dialog[open],
+  .chat-message.reply p {
+    animation: none;
+  }
+}

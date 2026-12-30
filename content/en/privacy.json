@@ -2,11 +2,15 @@
   "title": "Privacy Policy",
   "image": "cell",
   "published": "2026-12-30",
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "sections": [
     {
       "heading": "Information and purpose",
       "body": "With your consent, we store your name, contact details, country, language, interests, message and submission time to handle your enquiry. Do not submit health records, identity documents or financial details."
+    },
+    {
+      "heading": "Optional patient assistant",
+      "body": "When you send a chat question, BSCF may share it with an AI provider, currently DeepSeek when enabled, to select relevant guidance. The request includes your language, selected country, page topic and previous topic. Providers may process or retain data abroad under their own policies. Do not enter names, contact details, diagnoses or records. The website does not save chat messages in the enquiry database. You can skip chat and use the enquiry form directly."
     },
     {
       "heading": "Access and retention",
