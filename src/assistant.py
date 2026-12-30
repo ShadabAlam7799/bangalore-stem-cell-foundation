@@ -112,7 +112,9 @@ async def provider_bytes(settings, question):
             method="POST",
             headers=headers,
             body=json.dumps(payload),
-            redirect="error",
+            # Workers supports manual redirects across compatibility dates.
+            # Reject 3xx below without forwarding credentials to another URL.
+            redirect="manual",
         )
         if response.status != 200:
             raise ProviderHTTPError(response.status)

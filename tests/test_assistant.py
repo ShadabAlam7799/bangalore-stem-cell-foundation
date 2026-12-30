@@ -198,6 +198,24 @@ def test_provider_transport_and_prompt(chat, monkeypatch):
     )
 
 
+def test_worker_rejects_redirect_without_following(monkeypatch):
+    async def fetch(url, **options):
+        assert url == "https://api.deepseek.com/chat/completions"
+        assert options["redirect"] == "manual"
+        return SimpleNamespace(status=307)
+
+    async def check():
+        question = assistant.Question(message="Travel", language="en")
+        settings = (assistant.DEEPSEEK, "deepseek-flash", "example")
+        with pytest.raises(assistant.ProviderHTTPError) as error:
+            await anext(assistant.provider_bytes(settings, question))
+        assert error.value.status == 307
+
+    monkeypatch.setitem(assistant.sys.modules, "workers", SimpleNamespace(fetch=fetch))
+    monkeypatch.setattr(assistant, "sys", SimpleNamespace(platform="emscripten"))
+    asyncio.run(check())
+
+
 def test_provider_failure_logs_only_status(chat, monkeypatch, capsys):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "secret-token")
     client_class = httpx2.AsyncClient
