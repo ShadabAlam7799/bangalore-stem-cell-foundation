@@ -9,6 +9,7 @@ From the project root with [uv](https://docs.astral.sh/uv/) installed, run
 ```sh
 uv sync --locked
 uv run uvicorn local:app --reload
+uv run --env-file .dev.vars uvicorn local:app --reload
 ```
 
 Open [English](http://127.0.0.1:8000/) or [Arabic](http://127.0.0.1:8000/ar/). Startup generates `dist/` and creates `enquiries.sqlite3`. Set `BSCF_DB` for a different SQLite location. Use test data only. Run `uv run python build.py` after changing JSON, templates or static files and refresh the browser. The build replaces the generated directory. Keep source files outside it.

@@ -18,3 +18,4 @@ src/vendor/
 dist/
 tmp/
 .pywrangler/
+docs/assistant-alignment.md
