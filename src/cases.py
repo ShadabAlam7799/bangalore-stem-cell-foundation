@@ -1,0 +1,281 @@
+"""Shared SQL for Workers D1 and the local SQLite preview."""
+
+from datetime import date, datetime, timedelta, timezone
+
+from fastapi import HTTPException
+from pydantic import BaseModel, ConfigDict, Field
+
+IST = timezone(timedelta(hours=5, minutes=30))
+STATUSES = [
+    "Existing",
+    "New",
+    "Reviewed",
+    "Contacted",
+    "Follow-up required",
+    "Resolved",
+    "Archived",
+]
+FIELDS = ["country", "language", "interest", "kind", "method", "status"]
+CASES = """WITH cases AS (
+ SELECT e.*, coalesce(c.status,'New') status, coalesce(c.is_read,0) is_read,
+ coalesce(c.spam,0) spam, coalesce(c.due,'') due, coalesce(c.version,0) version
+ FROM enquiries e LEFT JOIN enquiry_cases c ON c.enquiry_id=e.id
+) """
+SUMMARY = "id,name,country,language,interest,kind,received_utc,status,is_read,spam,due"
+RECEIVED = "date(received_utc,'+330 minutes')"
+PENDING = "due<>'' AND status NOT IN ('Resolved','Archived') AND spam=0"
+
+
+class Database:
+    def __init__(self, request, actor):
+        self.env = request.scope.get("env")
+        self.actor = actor
+        self.app = request.app
+
+    async def batch(self, *queries):
+        if self.env is not None:
+            db = self.env.DB
+            statements = []
+            for sql, *values in queries:
+                statement = db.prepare(sql)
+                statements.append(statement.bind(*values) if values else statement)
+            results = await db.batch(statements)
+            return [item.results for item in results]
+        import sqlite3
+        from contextlib import closing
+
+        with closing(sqlite3.connect(self.app.state.database)) as db, db:
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA foreign_keys=ON")
+            db.execute("BEGIN")
+            return [
+                [dict(row) for row in db.execute(sql, values)]
+                for sql, *values in queries
+            ]
+
+    def log(self, action, record=0, outcome="OK", ms=0):
+        return (
+            "INSERT INTO admin_activity(actor,action,enquiry_id,outcome,latency_ms) VALUES(?,?,nullif(?,0),?,?)",
+            self.actor,
+            action,
+            record,
+            outcome,
+            ms,
+        )
+
+
+class Filters(BaseModel):
+    model_config = ConfigDict(
+        extra="forbid", str_strip_whitespace=True, str_max_length=254
+    )
+    page: int = Field(default=1, ge=1, le=1000000)
+    search: str = ""
+    country: str = ""
+    language: str = ""
+    interest: str = ""
+    kind: str = ""
+    method: str = ""
+    status: str = ""
+    start: date | None = None
+    end: date | None = None
+    view: str = Field(default="", pattern="^(|Unread|Pending|Today|Overdue|Spam)$")
+
+
+def today():
+    return datetime.now(IST).date()
+
+
+async def listing(db, f):
+    conditions = ["1"]
+    args = []
+    for field in FIELDS:
+        if value := getattr(f, field):
+            conditions.append(field + "=?")
+            args.append(value)
+    if f.search:
+        conditions.append("""(id=? OR instr(lower(name),lower(?)) OR instr(lower(email),lower(?))
+           OR instr(dial||phone,?))""")
+        args.extend(
+            [f.search.lstrip("#"), f.search, f.search, f.search.replace(" ", "")]
+        )
+    for op, d in [(">=", f.start), ("<=", f.end)]:
+        if d:
+            conditions.append(RECEIVED + op + "?")
+            args.append(str(d))
+    if f.view in ("Today", "Overdue", "Pending"):
+        conditions.append(PENDING)
+        if f.view != "Pending":
+            conditions.append(
+                "due < ?" if f.view == "Overdue" else "substr(due,1,10)=?"
+            )
+            args.append(
+                datetime.now(IST).strftime("%Y-%m-%dT%H:%M")
+                if f.view == "Overdue"
+                else str(today())
+            )
+    elif f.view:
+        conditions.append("is_read=0" if f.view == "Unread" else "spam=1")
+    where = " FROM cases WHERE " + " AND ".join(conditions)
+    order = "due,id" if PENDING in conditions else "id DESC"
+    count, rows, _ = await db.batch(
+        (CASES + "SELECT count(*) n" + where, *args),
+        (
+            CASES
+            + "SELECT "
+            + SUMMARY
+            + where
+            + " ORDER BY "
+            + order
+            + " LIMIT 20 OFFSET ?",
+            *args,
+            (f.page - 1) * 20,
+        ),
+        db.log("Listed enquiries"),
+    )
+    return {"total": count[0]["n"], "rows": rows}
+
+
+async def overview(db, days):
+    current = today()
+    start = str(current - timedelta(days=days - 1))
+    totals, recent, due, trend, *groups = await db.batch(
+        (
+            CASES
+            + f"""SELECT count(*) total,count(*) FILTER(WHERE status='New') fresh,
+        count(*) FILTER(WHERE {PENDING}) pending,count(*) FILTER(WHERE status='Resolved') resolved,
+        count(*) FILTER(WHERE is_read=0) unread,max(received_utc) latest FROM cases""",
+        ),
+        (CASES + "SELECT " + SUMMARY + " FROM cases ORDER BY id DESC LIMIT 5",),
+        (
+            CASES
+            + "SELECT "
+            + SUMMARY
+            + " FROM cases WHERE "
+            + PENDING
+            + " AND due<? ORDER BY due LIMIT 10",
+            str(current + timedelta(days=1)),
+        ),
+        (
+            f"SELECT {RECEIVED} day,count(*) n FROM enquiries WHERE {RECEIVED}>=? GROUP BY day ORDER BY day",
+            start,
+        ),
+        *(
+            (
+                f"SELECT {field} label,count(*) n FROM enquiries WHERE {RECEIVED}>=? GROUP BY {field} ORDER BY n DESC,label LIMIT 10",
+                start,
+            )
+            for field in FIELDS[:4]
+        ),
+        db.log("Viewed overview"),
+    )
+    counts = {row["day"]: row["n"] for row in trend}
+    return dict(
+        **totals[0],
+        recent=recent,
+        due=due,
+        trend=[
+            {"day": str(d), "n": counts.get(str(d), 0)}
+            for d in (current - timedelta(days=i) for i in reversed(range(days)))
+        ],
+        groups=dict(zip(FIELDS[:4], groups)),
+        today=str(current),
+    )
+
+
+class Record(BaseModel):
+    id: int = Field(gt=0, le=2**53 - 1)
+
+
+class Change(Record):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    version: int = Field(ge=0, lt=2**31)
+    status: str
+    is_read: bool
+    spam: bool
+    due: str = ""
+    note: str = Field(default="", max_length=2000)
+
+
+async def detail(db, record):
+    rows, notes, history, _ = await db.batch(
+        (CASES + "SELECT * FROM cases WHERE id=?", record),
+        (
+            "SELECT created,actor,note FROM enquiry_notes WHERE enquiry_id=? ORDER BY id DESC",
+            record,
+        ),
+        (
+            "SELECT created,actor,action FROM admin_activity WHERE enquiry_id=? ORDER BY id DESC LIMIT 50",
+            record,
+        ),
+        db.log("Opened enquiry", record),
+    )
+    if not rows:
+        raise HTTPException(404)
+    return {"item": rows[0], "notes": notes, "history": history}
+
+
+async def save(db, c):
+    if c.status not in STATUSES:
+        raise ValueError
+    if (
+        c.due
+        and datetime.strptime(c.due, "%Y-%m-%dT%H:%M").strftime("%Y-%m-%dT%H:%M")
+        != c.due
+    ):
+        raise ValueError
+    if c.status in ("Resolved", "Archived") or c.spam:
+        c.due = ""
+    elif c.status == "Follow-up required" and not c.due:
+        raise ValueError
+    # One D1 transaction. The revision check and all dependent writes share a
+    # unique edit ID, so a stale form cannot append a note or overwrite a case.
+    import secrets
+
+    edit = secrets.token_hex(16)
+    match = " FROM enquiry_cases WHERE enquiry_id=? AND edit_id=?"
+    statements = [
+        (
+            """INSERT INTO enquiry_cases(enquiry_id,status,is_read,spam,due,version,edit_id)
+        SELECT id,?,?,?,?,?,? FROM enquiries WHERE id=? AND
+        coalesce((SELECT version FROM enquiry_cases WHERE enquiry_id=?),0)=?
+        ON CONFLICT(enquiry_id) DO UPDATE SET status=excluded.status,is_read=excluded.is_read,
+        spam=excluded.spam,due=excluded.due,version=excluded.version,edit_id=excluded.edit_id
+        RETURNING version""",
+            c.status,
+            int(c.is_read),
+            int(c.spam),
+            c.due,
+            c.version + 1,
+            edit,
+            c.id,
+            c.id,
+            c.version,
+        )
+    ]
+    action = f"{c.status} · {'Read' if c.is_read else 'Unread'} · {'Spam' if c.spam else 'Not spam'} · Due {c.due or 'none'}"
+    if c.note:
+        statements.append(
+            (
+                "INSERT INTO enquiry_notes(enquiry_id,actor,note) SELECT enquiry_id,?,?"
+                + match,
+                db.actor,
+                c.note,
+                c.id,
+                edit,
+            )
+        )
+        action += " · Note added"
+    statements.append(
+        (
+            "INSERT INTO admin_activity(enquiry_id,actor,action) SELECT enquiry_id,?,?"
+            + match,
+            db.actor,
+            action,
+            c.id,
+            edit,
+        )
+    )
+    results = await db.batch(*statements)
+    if not results[0]:
+        raise HTTPException(409)
+    return {"saved": True}

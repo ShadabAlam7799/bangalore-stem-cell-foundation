@@ -19,3 +19,4 @@ dist/
 tmp/
 .pywrangler/
 docs/assistant-alignment.md
+docs/admin-dashboard.md

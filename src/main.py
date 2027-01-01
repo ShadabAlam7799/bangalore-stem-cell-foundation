@@ -9,12 +9,15 @@ if sys.platform == "emscripten":
     from pyodide.ffi import JsException as StorageError
 
     from assistant import Question, chat_events
+    from dashboard import router
 else:
     from sqlite3 import Error as StorageError
 
     from .assistant import Question, chat_events
+    from .dashboard import router
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(router)
 
 
 class Enquiry(BaseModel):

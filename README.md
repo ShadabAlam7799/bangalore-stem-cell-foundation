@@ -1,5 +1,7 @@
 # Bangalore Stem Cell Foundation
 
+The [admin dashboard and Cloudflare Access setup](docs/admin-access.md) covers the protected `/admin` pages, identity configuration and enquiry workflow. Apply the admin migration before activating the dashboard.
+
 Bilingual website for the [BSCF blueprint](website-plan.md). English starts at `/` and Arabic at `/ar/`. The 43 routes in each language render to static HTML. FastAPI handles enquiries and the [GCC patient assistant](docs/assistant.md). Cloudflare serves the pages and sends only API traffic to its Python Worker.
 
 ## Run locally
