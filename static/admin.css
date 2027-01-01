@@ -236,9 +236,6 @@ h3 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
   margin-bottom: 20px;
 }
-.overview {
-  grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr);
-}
 section,
 .stats a,
 #filters,
@@ -277,13 +274,91 @@ section,
 .stats a:nth-child(2) strong {
   color: var(--gold);
 }
-.trend {
-  width: 100%;
-  display: block;
-  margin: 22px 0 10px;
+#period,
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
 }
-.trend rect:hover {
+#period {
+  margin: 16px 0 20px;
+}
+#period input {
+  width: 90px;
+}
+#period select {
+  min-width: 110px;
+}
+#period button {
+  font-size: 13px;
+}
+.presets {
+  margin-inline-start: auto;
+  gap: 6px;
+}
+.presets [aria-pressed="true"] {
+  border-color: var(--teal);
+  background: #eff6f1;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 22px;
+}
+.metrics button {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: start;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 13px 16px;
+}
+.metrics strong {
+  margin-top: auto;
+  font-size: 25px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.metrics [aria-pressed="true"] {
+  background: #eef7f2;
+  border-color: var(--teal);
+  color: var(--teal);
+}
+.plot-area {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+  margin: 8px 0;
+}
+.trend {
+  display: block;
+  height: 158px;
+  min-width: 0;
+  flex: 1;
+  cursor: crosshair;
+}
+.trend .selected rect:first-child {
   fill: #ad7931;
+}
+.trend .selected rect:last-child {
+  fill: #a67e3910;
+}
+.traffic .coverage {
+  font-size: 12px;
+  margin: 12px 0;
+}
+.traffic .scroll {
+  max-height: 360px;
+}
+.traffic th {
+  position: sticky;
+  top: 0;
+}
+.traffic td {
+  white-space: nowrap;
 }
 .group {
   display: grid;
@@ -481,6 +556,37 @@ article p {
   }
 }
 @media (max-width: 790px) {
+  #period {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #period input,
+  #period select {
+    min-width: 0;
+    width: 100%;
+    height: 43px;
+  }
+  #period .primary {
+    height: 43px;
+  }
+  .presets {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .presets button {
+    flex: 1;
+    padding: 8px 2px;
+  }
+  .metrics {
+    gap: 5px;
+  }
+  .metrics button {
+    padding: 10px 7px;
+    font-size: 12px;
+  }
+  .metrics strong {
+    font-size: 19px;
+  }
   .stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;

@@ -33,7 +33,7 @@ Set `ADMIN_HOST` to the same production `workers.dev` hostname used above. The W
 
 The [local development server](../README.md#run-locally) grants a local administrator identity to direct loopback requests. Anyone on the machine can open it while it runs. Keep it off public tunnels and use test data only. It uses the same local SQLite file as the public forms. The Worker uses its own application instance and always checks Cloudflare Access.
 
-Before releasing, check that D1 recovery is available and record the enquiry count. Use the [release steps](../README.md#production-setup) from the Linux checkout. Apply `0002_admin.sql` to the intended D1 database before deploying the code through the existing Worker build. Compare the enquiry count after migration. The migration leaves original submissions intact and labels prior records **Existing**, unread. New records start **New**, unread. A read flag is independent of workflow status.
+Before releasing, check that D1 recovery is available and record the enquiry count. Use the [release steps](../README.md#production-setup) from the Linux checkout. Apply pending migrations including `0002_admin.sql` and `0003_visitors.sql` to the intended D1 database before deploying through Workers Builds. Compare the enquiry count after migration. The admin migration leaves original submissions intact and labels prior records **Existing**, unread. New records start **New**, unread. A read flag is independent of workflow status.
 
 ## Verify before handling real enquiries
 

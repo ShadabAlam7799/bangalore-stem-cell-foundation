@@ -42,11 +42,22 @@ If the provider still shows **Not configured**, check the filename and key name,
 | Arabic website  | [http://127.0.0.1:8000/ar/](http://127.0.0.1:8000/ar/)                         |
 | Admin dashboard | [http://127.0.0.1:8000/admin](http://127.0.0.1:8000/admin)                     |
 | Enquiries       | [http://127.0.0.1:8000/admin/enquiries](http://127.0.0.1:8000/admin/enquiries) |
+| Analytics       | [http://127.0.0.1:8000/admin/analytics](http://127.0.0.1:8000/admin/analytics) |
 | AI assistant    | [http://127.0.0.1:8000/admin/assistant](http://127.0.0.1:8000/admin/assistant) |
 
 The local dashboard opens without a password for direct connections from this computer. Keep the server private and use fictional data only. Cloudflare sign-in and MFA apply on the deployed site.
 
 Submit a test enquiry on the [contact page](http://127.0.0.1:8000/contact/) and refresh **Enquiries** to see it. Startup applies migrations automatically. Both modes share `enquiries.sqlite3` and changes persist across restarts. Set `BSCF_DB` to use a different SQLite file.
+
+### Check visitor statistics locally
+
+1. Restart the local server to apply `0003_visitors.sql` to SQLite. Open the [public homepage](http://127.0.0.1:8000/) and choose **Visitor statistics → Allow** in the footer. The controls stay collapsed until opened. Browsers with Global Privacy Control or Do Not Track enabled skip collection.
+2. Open another public page in the same browser, then open [Analytics](http://127.0.0.1:8000/admin/analytics). On a fresh database you should see one unique visitor and two page views. Admin pages do not count. Use a second browser profile and allow statistics to test a second visitor.
+3. Enter a quantity and choose days, weeks, months or years. Click **Apply**, then select **Unique visitors**, **Page views** or **Enquiries**. Inspect bars or expand **View data table**. The selected period also filters the enquiry breakdowns. The overview workflow cards still cover all enquiries.
+
+Periods end today in India. A week is seven days. Months and years use calendar arithmetic. The chart groups by calendar dates, with weeks starting on Monday and partial periods at the edges. **Auto** picks a grouping for long ranges. Manual groupings support up to 400 points. The maximum lookback is 100 years.
+
+The visitor total counts distinct consenting browser IDs across the entire range. A returning browser may appear in several bars. Clearing browser data or switching devices can count someone again. Statistics start with the migration in each database. A dash means the period predates visitor collection. Older enquiries are still available.
 
 ### Rebuild and test
 

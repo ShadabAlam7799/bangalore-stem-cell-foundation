@@ -3,6 +3,7 @@ import base64
 import json
 import sqlite3
 from contextlib import closing
+from datetime import date
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -11,7 +12,7 @@ from fastapi import HTTPException, Request
 from fastapi.testclient import TestClient
 from test_site import ENQUIRY
 
-from src import access, assistant
+from src import access, assistant, cases
 from src.main import app
 
 HEADERS = {"origin": "http://testserver", "x-bscf-admin": "1"}
@@ -108,6 +109,7 @@ def client(tmp_path, monkeypatch):
             assert client.post("/api/enquiries", json=ENQUIRY).status_code == 201
             migration = Path("migrations/0002_admin.sql").read_text()
             db.executescript(migration)
+            db.executescript(Path("migrations/0003_visitors.sql").read_text())
             assert client.post("/api/enquiries", json=ENQUIRY).status_code == 201
             db.executescript(migration)
         yield client
@@ -181,6 +183,93 @@ def test_pagination_and_private_filters(client):
     )
     assert client.post("/api/admin/logout", json={}).status_code == 200
     assert "Sign-out requested" in client.post("/api/admin/activity", json={}).text
+
+
+def test_public_counter_and_admin_report(client):
+    headers = {"x-bscf-analytics": "1"}
+    url = "/api/visit"
+    payload = {"visitor": "a" * 32}
+    assert client.post(url, json=payload).status_code == 403
+    assert client.get(url).status_code == 405
+    assert (
+        client.post(
+            url, json=payload, headers={**headers, "sec-fetch-site": "cross-site"}
+        ).status_code
+        == 403
+    )
+    for invalid in ({"visitor": "bad"}, {**payload, "email": "test@example.org"}):
+        assert client.post(url, json=invalid, headers=headers).status_code == 422
+    for visitor in ("a", "a", "b"):
+        assert (
+            client.post(
+                url, json={"visitor": visitor * 32}, headers=headers
+            ).status_code
+            == 204
+        )
+    data = client.post("/api/admin/overview", json={"count": 1}).json()
+    assert (data["visitors"], data["views"]) == (2, 3)
+    assert data["trend"][0]["visitors"] == 2
+    assert "a" * 32 not in str(data)
+
+
+@pytest.mark.parametrize(
+    ("unit", "count", "start"),
+    [
+        ("days", 120, "2023-11-02"),
+        ("weeks", 2, "2024-02-16"),
+        ("months", 1, "2024-02-01"),
+        ("years", 1, "2023-03-01"),
+    ],
+)
+def test_period_includes_today(unit, count, start):
+    first, stop, _ = cases.Period(unit=unit, count=count).bounds(date(2024, 2, 29))
+    assert str(first) == start
+    assert str(stop) == "2024-03-01"
+
+
+def test_history_and_distinct_counts(client, monkeypatch):
+    monkeypatch.setattr(cases, "today", lambda: date(2026, 1, 6))
+    with closing(sqlite3.connect(app.state.database)) as db, db:
+        db.execute("UPDATE visitor_tracking SET started='2024-01-01'")
+        db.executemany(
+            "INSERT INTO visitor_days VALUES(?,?,?)",
+            [
+                ("2024-01-01", "a", 3),
+                ("2025-12-31", "a", 1),
+                ("2026-01-01", "a", 2),
+                ("2026-01-05", "b", 1),
+            ],
+        )
+        db.execute("UPDATE enquiries SET received_utc='2025-12-31 19:00:00'")
+
+    def report(**fields):
+        return client.post("/api/admin/overview", json=fields)
+
+    r = report(count=3, unit="years", interval="year").json()
+    assert r["visitors"] == 2 and r["views"] == 7
+    assert [(x["visitors"], x["n"]) for x in r["trend"]] == [
+        (None, 0),
+        (1, 0),
+        (1, 0),
+        (2, 2),
+    ]
+    r = report(count=2, unit="weeks", interval="week").json()
+    assert [x["visitors"] for x in r["trend"]] == [0, 1, 1]
+    assert r["trend"][1]["views"] == 3
+    assert r["trend"][0]["day"] == "2025-12-24"
+    assert r["trend"][-1]["end"] == "2026-01-06"
+    r = report(count=14, unit="months", interval="month").json()
+    assert len(r["trend"]) == 15
+    assert r["trend"][-1]["visitors"] == 2
+    assert report(count=100, unit="years").json()["interval"] == "year"
+    for invalid in (
+        {"count": 0},
+        {"count": 1.2},
+        {"count": 101, "unit": "years"},
+        {"unit": "seconds"},
+        {"count": 401, "interval": "day"},
+    ):
+        assert report(**invalid).status_code == 422
 
 
 def test_diagnostics(client, monkeypatch):

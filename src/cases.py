@@ -1,6 +1,8 @@
 """Shared SQL for Workers D1 and the local SQLite preview."""
 
+from calendar import monthrange
 from datetime import date, datetime, timedelta, timezone
+from typing import Literal
 
 from fastapi import HTTPException
 from pydantic import BaseModel, ConfigDict, Field
@@ -135,10 +137,85 @@ async def listing(db, f):
     return {"total": count[0]["n"], "rows": rows}
 
 
-async def overview(db, days):
+def shift_months(day, offset):
+    year, month = divmod(day.year * 12 + day.month - 1 + offset, 12)
+    return date(year, month + 1, min(day.day, monthrange(year, month + 1)[1]))
+
+
+class Period(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    count: int = Field(default=30, ge=1, le=36600)
+    unit: Literal["days", "weeks", "months", "years"] = "days"
+    interval: Literal["auto", "day", "week", "month", "year"] = "auto"
+
+    def bounds(self, current):
+        # Count backwards from tomorrow so the result always includes today.
+        end = current + timedelta(days=1)
+        if self.unit in ("days", "weeks"):
+            start = end - timedelta(
+                days=self.count * (7 if self.unit == "weeks" else 1)
+            )
+        else:
+            start = shift_months(end, -self.count * (12 if self.unit == "years" else 1))
+        if start < shift_months(end, -1200):
+            raise ValueError
+        days = (end - start).days
+        interval = self.interval
+        if interval == "auto":
+            interval = next(
+                k
+                for k, limit in (
+                    ("day", 90),
+                    ("week", 730),
+                    ("month", 3653),
+                    ("year", 36600),
+                )
+                if days <= limit
+            )
+        return start, end, interval
+
+
+def bucket_sql(column, interval):
+    # Monday starts a week. YYYY-MM-DD keys also sort chronologically.
+    return {
+        "day": column,
+        "week": f"date({column},'-6 days','weekday 1')",
+        "month": f"date({column},'start of month')",
+        "year": f"date({column},'start of year')",
+    }[interval]
+
+
+def buckets(start, end, interval):
+    cursor = start
+    if interval == "week":
+        cursor -= timedelta(days=start.weekday())
+    elif interval == "month":
+        cursor = start.replace(day=1)
+    elif interval == "year":
+        cursor = start.replace(month=1, day=1)
+    while cursor < end:
+        if interval in ("day", "week"):
+            following = cursor + timedelta(days=7 if interval == "week" else 1)
+        else:
+            following = shift_months(cursor, 12 if interval == "year" else 1)
+        yield (
+            str(cursor),
+            str(max(start, cursor)),
+            str(min(following, end) - timedelta(days=1)),
+        )
+        cursor = following
+
+
+async def overview(db, period):
     current = today()
-    start = str(current - timedelta(days=days - 1))
-    totals, recent, due, trend, *groups = await db.batch(
+    first, stop, interval = period.bounds(current)
+    spans = []
+    for span in buckets(first, stop, interval):
+        if len(spans) >= 400:
+            raise HTTPException(422, "Choose a larger grouping or Auto.")
+        spans.append(span)
+    start, end = str(first), str(stop)
+    totals, recent, due, trend, traffic, overall, *groups = await db.batch(
         (
             CASES
             + f"""SELECT count(*) total,count(*) FILTER(WHERE status='New') fresh,
@@ -156,27 +233,57 @@ async def overview(db, days):
             str(current + timedelta(days=1)),
         ),
         (
-            f"SELECT {RECEIVED} day,count(*) n FROM enquiries WHERE {RECEIVED}>=? GROUP BY day ORDER BY day",
+            f"""SELECT {bucket_sql(RECEIVED, interval)} bucket,count(*) n
+                FROM enquiries WHERE {RECEIVED}>=? AND {RECEIVED}<? GROUP BY bucket""",
             start,
+            end,
+        ),
+        (
+            f"""SELECT {bucket_sql("day", interval)} bucket,
+                count(DISTINCT browser_id) visitors, sum(views) views
+                FROM visitor_days WHERE day>=? AND day<? GROUP BY bucket""",
+            start,
+            end,
+        ),
+        (
+            """SELECT count(DISTINCT browser_id) visitors, coalesce(sum(views),0) views,
+                (SELECT started FROM visitor_tracking WHERE id=1) started
+                FROM visitor_days WHERE day>=? AND day<?""",
+            start,
+            end,
         ),
         *(
             (
-                f"SELECT {field} label,count(*) n FROM enquiries WHERE {RECEIVED}>=? GROUP BY {field} ORDER BY n DESC,label LIMIT 10",
+                f"SELECT {field} label,count(*) n FROM enquiries WHERE {RECEIVED}>=? AND {RECEIVED}<? GROUP BY {field} ORDER BY n DESC,label LIMIT 10",
                 start,
+                end,
             )
             for field in FIELDS[:4]
         ),
         db.log("Viewed overview"),
     )
-    counts = {row["day"]: row["n"] for row in trend}
+    counts = {row["bucket"]: row["n"] for row in trend}
+    traffic_by_date = {row["bucket"]: row for row in traffic}
+    series = []
+    for key, day, last in spans:
+        row = traffic_by_date.get(key, {})
+        default = None if last < overall[0]["started"] else 0
+        series.append(
+            {
+                "day": day,
+                "end": last,
+                "n": counts.get(key, 0),
+                "visitors": row.get("visitors", default),
+                "views": row.get("views", default),
+            }
+        )
     return dict(
         **totals[0],
+        **overall[0],
         recent=recent,
         due=due,
-        trend=[
-            {"day": str(d), "n": counts.get(str(d), 0)}
-            for d in (current - timedelta(days=i) for i in reversed(range(days)))
-        ],
+        trend=series,
+        interval=interval,
         groups=dict(zip(FIELDS[:4], groups)),
         today=str(current),
     )

@@ -19,10 +19,11 @@
 <meta property="og:image" content="{{ root }}{{ img(p.image) }}">
 <meta property="og:image:alt" content="{{ alt(p.image) }}">
 <link rel="preload" as="image" href="{{ img(p.image) }}">
-<link rel="stylesheet" href="/static/site.css">
+<link rel="stylesheet" href="/static/site.css?v=4">
 <link rel="stylesheet" href="/static/assistant.css">
 <script type="application/ld+json">{{ schema|tojson }}</script>
 <script defer src="/static/site.js?v=2"></script>
+<script defer src="/static/visits.js?v=2"></script>
 <script defer src="/static/assistant.js"></script>
 </head>
 {% macro icon(name='arrow',size=20) -%}
@@ -127,7 +128,12 @@
 <div><h3>{{ pages[k].title }}</h3>{% for id in ids %}<a href="{{ link(id) }}">{{ pages[id].title }}</a>{% endfor %}</div>
 {% endfor %}
 </div>
-<div class="legal"><span>© 2026 {{ org }}</span>{% for k in ['privacy','terms','disclaimer','cookies'] %}<a href="{{ link(k) }}">{{ pages[k].title }}</a>{% endfor %}</div>
+<div class="legal"><span>© 2026 {{ org }}</span>{% for k in ['privacy','terms','disclaimer','cookies'] %}<a href="{{ link(k) }}">{{ pages[k].title }}</a>{% endfor %}<button id="visit-settings" aria-expanded="false" aria-controls="visit-choice" hidden>{{ t('Visitor statistics','إحصاءات الزوار') }}</button></div>
+<div id="visit-choice" hidden>
+<p>{{ t('We use a random ID in this browser to count visitors and page views. You can change your choice in the footer.', 'نستخدم معرّفاً عشوائياً في هذا المتصفح لحساب الزوار ومشاهدات الصفحات. يمكنك تغيير اختيارك أسفل الصفحة.') }} <a href="{{ link('privacy') }}">{{ pages.privacy.title }}</a></p>
+<button id="visit-no">{{ t('Decline','رفض') }}</button>
+<button id="visit-yes">{{ t('Allow','سماح') }}</button>
+</div>
 </div></footer>
 {% include 'assistant.html' %}
 </body></html>

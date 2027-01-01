@@ -23,7 +23,8 @@ const icons = {
 const route = location.pathname.split("/")[2] || "overview";
 let session,
   filters = { page: 1 },
-  days = 30,
+  period = { count: 30, unit: "days", interval: "auto" },
+  metric = "visitors",
   logPage = 1,
   timer,
   timeout,
@@ -73,7 +74,10 @@ async function api(op, data = {}) {
       {
         409: "This record changed. Reopen it before saving.",
         429: "Too many tests. Wait a minute before trying again.",
-        422: "Check the fields and add a date for required follow-ups.",
+        422:
+          op === "overview"
+            ? "Choose a range within 100 years. For more than 400 points, use Auto grouping."
+            : "Check the fields and add a date for required follow-ups.",
       }[res.status] || "Service unavailable. Please retry.",
     );
   return res.json();
@@ -150,37 +154,150 @@ function card(title, body, extra = "") {
 }
 const listLink = (query, label) =>
   `<a href="/admin/enquiries?${query}">${label} →</a>`;
-function trend(data) {
-  let max = Math.max(1, ...data.map((x) => x.n)),
-    total = data.reduce((a, x) => a + x.n, 0),
-    width = 700 / data.length;
-  return `<p>${total} received · Daily peak ${Math.max(...data.map((x) => x.n))}</p><svg class="trend" viewBox="0 0 700 128" role="img" aria-label="Daily enquiries">${[0, 40, 80, 120].map((y) => `<path d="M0 ${y + 4}H700" stroke="#e8eee9"/>`).join("")}${data.map(({ day, n }, i) => `<a href="/admin/enquiries?start=${day}&amp;end=${day}"><rect x="${i * width + width * 0.12}" y="${124 - Math.max(2, (n * 120) / max)}" width="${width * 0.76}" height="${Math.max(2, (n * 120) / max)}" rx="2" fill="${n ? "#167363" : "#cadad4"}"><title>${day} · ${n}</title></rect></a>`).join("")}</svg><div class="line"><span>${data[0].day}</span><span>${data.at(-1).day}</span></div>`;
+const metrics = {
+  visitors: "Unique visitors",
+  views: "Page views",
+  n: "Enquiries",
+};
+const groupings = {
+  auto: "Auto",
+  day: "Daily",
+  week: "Weekly",
+  month: "Monthly",
+  year: "Yearly",
+};
+const formatNumber = (value) =>
+  value == null ? "—" : value.toLocaleString("en-IN");
+const rangeLabel = ({ day, end }) => (day === end ? day : day + " – " + end);
+
+function periodControls() {
+  return `<form id="period">
+    <label>Last<input name="count" type="number" min="1" step="1" required value="${period.count}"></label>
+    ${select("unit", "Unit", ["days", "weeks", "months", "years"], period.unit, "")}
+    ${select("interval", "Group by", groupings, period.interval, "")}
+    <button class="primary">Apply</button>
+    <div class="presets">${[7, 30, 90].map((n) => `<button type="button" data-days="${n}" aria-pressed="${period.unit === "days" && period.count === n}">${n} days</button>`).join("")}</div>
+  </form>`;
 }
-async function overview() {
-  const d = await api("overview", { days }),
-    stats = [
-      ["Total enquiries", d.total, ""],
-      ["New", d.fresh, "status=New"],
-      ["Pending follow-ups", d.pending, "view=Pending"],
-      ["Resolved", d.resolved, "status=Resolved"],
-    ];
-  const chart = card(
-    "Enquiry volume",
-    trend(d.trend),
-    select(
-      "days",
-      "",
-      { 7: "Last 7 days", 30: "Last 30 days", 90: "Last 90 days" },
-      String(days),
-      "",
-    ),
-  );
+
+function trend(d) {
+  const rows = d.trend;
+  const totals = { ...d, n: rows.reduce((sum, row) => sum + row.n, 0) };
+  return `<section class="traffic">
+    <div class="line"><h2>Website activity</h2><span>${rows[0].day} – ${d.today} · ${groupings[d.interval]} · IST</span></div>
+    ${periodControls()}
+    <div class="metrics">${Object.entries(metrics)
+      .map(
+        ([key, label]) =>
+          `<button data-metric="${key}" aria-pressed="${key === metric}">${label}<strong>${formatNumber(totals[key])}</strong></button>`,
+      )
+      .join("")}</div>
+    <div id="plot"></div>
+    <p class="coverage">Visitors are distinct browsers that allowed statistics. Repeat visits count once per period. ${rows[0].day < d.started ? `Visitor data starts on ${d.started}. Earlier dates are unavailable.` : ""}</p>
+    <details><summary>View data table</summary>
+      <div class="scroll"><table><thead><tr><th>Period (IST)</th><th>Visitors</th><th>Page views</th><th>Enquiries</th></tr></thead>
+      <tbody>${[...rows]
+        .reverse()
+        .map(
+          (r) =>
+            `<tr><td>${rangeLabel(r)}</td><td>${formatNumber(r.visitors)}</td><td>${formatNumber(r.views)}</td><td>${listLink("start=" + r.day + "&amp;end=" + r.end, formatNumber(r.n))}</td></tr>`,
+        )
+        .join("")}</tbody></table></div>
+    </details></section>`;
+}
+
+function drawChart(rows) {
+  const peak = Math.max(1, ...rows.map((r) => r[metric] || 0));
+  const step = 900 / rows.length,
+    width = Math.min(step * 0.76, 70);
+  const bar = (row, i) => {
+    const n = row[metric],
+      h = n === null ? 0 : Math.max(2, (n * 150) / peak);
+    const x = step * i;
+    const rect = `<rect x="${x + (step - width) / 2}" y="${154 - h}" width="${width}" height="${h}" rx="2" fill="${n ? "#167363" : "#b4ccc4"}"/>`;
+    const content = `<g data-index="${i}">${rect}<rect x="${x}" y="0" width="${step}" height="158" fill="transparent"/></g>`;
+    return metric === "n"
+      ? `<a href="/admin/enquiries?start=${row.day}&amp;end=${row.end}" aria-label="${rangeLabel(row)}, ${n} enquiries">${content}</a>`
+      : content;
+  };
+  $("#plot").innerHTML =
+    `<div class="line"><strong>${metrics[metric]}</strong><span id="reading"></span></div>
+  <div class="plot-area"><small>${formatNumber(peak)}</small><svg class="trend" viewBox="0 0 900 158" preserveAspectRatio="none" role="img" aria-label="${metrics[metric]} over time, values in table below">
+  ${[4, 54, 104, 154].map((y) => `<path d="M0 ${y}H900" stroke="#e3eae5"/>`).join("")}
+  ${rows.map(bar).join("")}</svg></div>
+  <div class="line"><span>${rows[0].day}</span><span>${rows.at(-1).end}</span></div>`;
+  function inspect(i) {
+    const r = rows[i];
+    $("#reading").textContent =
+      rangeLabel(r) +
+      " · " +
+      (r[metric] === null ? "Unavailable" : formatNumber(r[metric]));
+    $(".trend .selected")?.classList.remove("selected");
+    $(`.trend [data-index="${i}"]`).classList.add("selected");
+  }
+  const point = (e) => {
+    const index = e.target.closest("[data-index]")?.dataset.index;
+    if (index !== undefined) inspect(index);
+  };
+  $(".trend").onpointerover = point;
+  $(".trend").onclick = point;
+  inspect(rows.length - 1);
+}
+
+function bindTrend(d) {
+  drawChart(d.trend);
+  for (const button of document.querySelectorAll("[data-metric]")) {
+    button.onclick = () => {
+      metric = button.dataset.metric;
+      $(".metrics [aria-pressed=true]").setAttribute("aria-pressed", "false");
+      button.setAttribute("aria-pressed", "true");
+      drawChart(d.trend);
+    };
+  }
+  const form = $("#period");
+  async function apply(next) {
+    for (const button of form.querySelectorAll("button"))
+      button.disabled = true;
+    try {
+      await overview(next);
+    } catch (err) {
+      fail(err);
+    } finally {
+      for (const button of form.querySelectorAll("button"))
+        button.disabled = false;
+    }
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    const fields = Object.fromEntries(new FormData(form));
+    apply({ ...fields, count: Number(fields.count) });
+  };
+  for (const button of form.querySelectorAll("[data-days]")) {
+    button.onclick = () =>
+      apply({
+        count: Number(button.dataset.days),
+        unit: "days",
+        interval: "auto",
+      });
+  }
+}
+
+async function overview(next = period) {
+  const d = await api("overview", next);
+  period = next;
+  const stats = [
+    ["Total enquiries", d.total, ""],
+    ["New", d.fresh, "status=New"],
+    ["Pending follow-ups", d.pending, "view=Pending"],
+    ["Resolved", d.resolved, "status=Resolved"],
+  ];
+  const chart = trend(d);
   const groups = Object.entries(d.groups).map(([key, rows]) =>
     card(
       {
-        country: "Top countries",
-        interest: "Treatment interest",
-        language: "Language",
+        country: "Enquiries by country",
+        interest: "Enquiries by treatment interest",
+        language: "Enquiries by language",
         kind: "Enquiry type",
       }[key],
       rows
@@ -194,11 +311,8 @@ async function overview() {
   $("#content").innerHTML =
     route == "analytics"
       ? chart + '<div class="grid">' + groups.join("") + "</div>"
-      : `<div class="stats">${stats.map(([label, n, q]) => `<a href="/admin/enquiries?${q}">${label}<strong>${n}</strong></a>`).join("")}</div><div class="grid overview">${chart}${groups[0]}</div>${card("Due today & overdue", table(d.due, true), listLink("view=Pending", "All follow-ups"))}${card("Recent enquiries", table(d.recent), listLink("", "View all"))}`;
-  $("[name=days]").onchange = (e) => {
-    days = Number(e.target.value);
-    overview().catch(fail);
-  };
+      : `<div class="stats">${stats.map(([label, n, q]) => `<a href="/admin/enquiries?${q}">${label}<strong>${n}</strong></a>`).join("")}</div>${chart}${groups[0]}${card("Due today & overdue", table(d.due, true), listLink("view=Pending", "All follow-ups"))}${card("Recent enquiries", table(d.recent), listLink("", "View all"))}`;
+  bindTrend(d);
 }
 function pager(page, more) {
   return `<div class="pager"><button id="prev" ${page <= 1 ? "disabled" : ""}>Previous</button>Page ${page}<button id="next" ${more ? "" : "disabled"}>Next</button></div>`;

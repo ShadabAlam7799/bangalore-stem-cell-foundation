@@ -2,8 +2,12 @@
   "title": "Privacy Policy",
   "image": "cell",
   "published": "2026-12-30",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "sections": [
+    {
+      "heading": "Optional visitor statistics",
+      "body": "If you allow statistics, we record a random browser ID, the date in India and the number of public pages loaded each day. These records let us count visitors and page views over time. We keep them separate from enquiries and chat. The statistics table contains no page addresses, IP addresses or contact details. To stop future counting, choose Visitor statistics in the footer and select Decline. Earlier records remain in the history."
+    },
     {
       "heading": "Information and purpose",
       "body": "With your consent, we store your name, contact details, country, language, interests, message and submission time to handle your enquiry. Do not submit health records, identity documents or financial details."

@@ -29,7 +29,7 @@ HEADERS = {
 SHELL = """<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BSCF | Administration</title><link rel="icon" href="/static/mark.svg">
-<link rel="stylesheet" href="/static/admin.css?v=2"><script src="/static/admin.js?v=2" defer></script>
+<link rel="stylesheet" href="/static/admin.css?v=3"><script src="/static/admin.js?v=3" defer></script>
 </head><body><div id="workspace"><main>Opening dashboard…</main></div>
 <dialog aria-label="Enquiry details"></dialog><div id="notice" role="alert"></div></body></html>"""
 
@@ -134,10 +134,10 @@ async def dispatch(db, op, data):
             "countries": {k: v[0] for k, v in assistant.GULF.items()},
         }
     if op == "overview":
-        days = data.get("days", 30)
-        if days not in (7, 30, 90):
-            raise ValueError
-        return await cases.overview(db, days)
+        # Keep existing dashboard tabs using the old days parameter working.
+        if set(data) == {"days"}:
+            data = {"count": data["days"]}
+        return await cases.overview(db, cases.Period.model_validate(data))
     if op == "list":
         return await cases.listing(db, cases.Filters.model_validate(data))
     if op == "detail":

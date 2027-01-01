@@ -811,6 +811,33 @@ footer {
 .legal span {
   margin-inline-end: auto;
 }
+#visit-settings {
+  font: inherit;
+  color: inherit;
+}
+#visit-choice {
+  padding-bottom: 28px;
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.5;
+}
+#visit-choice p {
+  font-size: inherit;
+  color: inherit;
+  margin: 6px 0 14px;
+}
+#visit-choice a {
+  text-decoration: underline;
+}
+#visit-choice button {
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  padding: 9px 20px;
+  border-radius: 20px;
+  min-width: 100px;
+  margin-inline-end: 6px;
+  font-size: 14px;
+}
 /* Editorial pages */
 .mast {
   padding: 55px 0 80px;

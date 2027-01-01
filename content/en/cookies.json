@@ -2,8 +2,12 @@
   "title": "Cookie Policy",
   "image": "cell",
   "published": "2026-12-30",
-  "updated": "2026-12-31",
+  "updated": "2027-01-01",
   "sections": [
+    {
+      "heading": "Visitor statistics",
+      "body": "We remember your choice in this browser’s local storage. If you allow statistics, a random ID lets us recognise the same browser on later visits. Declining removes the ID and saves your preference. You can change your choice under Visitor statistics in the footer or clear site data in your browser."
+    },
     {
       "heading": "Language and navigation",
       "body": "The selected language is part of the page address. Forms send data only when submitted. Our hosting provider may use technical measures for security and traffic management."

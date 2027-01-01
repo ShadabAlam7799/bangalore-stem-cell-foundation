@@ -77,6 +77,33 @@ async def read_submission(request: Request, model, limit_name: str, size: int):
         raise HTTPException(422, "Invalid submission") from None
 
 
+class PageView(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    visitor: str = Field(pattern=r"^[0-9a-f]{32}$")
+
+
+@app.post("/api/visit", status_code=204)
+async def visit(request: Request):
+    if request.headers.get("x-bscf-analytics") != "1":
+        raise HTTPException(403)
+    view = await read_submission(request, PageView, "VISIT_LIMIT", 128)
+    sql = """INSERT INTO visitor_days(day,browser_id)
+             VALUES(date('now','+330 minutes'),?)
+             ON CONFLICT(day,browser_id) DO UPDATE SET views=views+1"""
+    env = request.scope.get("env")
+    try:
+        if env is not None:
+            await env.DB.prepare(sql).bind(view.visitor).run()
+        else:
+            import sqlite3
+            from contextlib import closing
+
+            with closing(sqlite3.connect(request.app.state.database)) as db, db:
+                db.execute(sql, (view.visitor,))
+    except StorageError:
+        raise HTTPException(503, "Visitor statistics unavailable") from None
+
+
 @app.post("/api/chat")
 async def answer(request: Request):
     question = await read_submission(request, Question, "CHAT_LIMIT", 4096)
