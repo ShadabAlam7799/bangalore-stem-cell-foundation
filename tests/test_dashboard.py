@@ -3,9 +3,10 @@ import base64
 import json
 import sqlite3
 from contextlib import closing
-from datetime import date
+from datetime import UTC, date, datetime
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import pytest
 from fastapi import HTTPException, Request
@@ -319,3 +320,21 @@ def test_playground_answer_sources(client, monkeypatch):
         ("travel", "ai"),
         ("uae", "guide"),
     ]
+
+
+def test_playground_country_time(client, monkeypatch):
+    async def provider(*args):
+        yield b'data: {"choices":[{"delta":{"content":"travel\\nvisa\\nstay\\nbahrain"}}]}\n\ndata: [DONE]\n\n'
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setattr(assistant, "provider_bytes", provider)
+    with patch("src.assistant.datetime") as clock:
+        clock.now.return_value = datetime(2027, 1, 1, 14, 30, tzinfo=UTC)
+        result = client.post(
+            "/api/admin/playground",
+            json={"language": "en", "message": "How do I travel from Bahrain?"},
+        ).json()
+    answer = result["answers"][-1]
+    assert answer["topic"] == "bahrain" and answer["mode"] == "ai"
+    assert "17:30 in Manama and 20:00 in Bangalore" in answer["text"]
+    assert "+973" in answer["text"]

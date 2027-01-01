@@ -1,5 +1,7 @@
 """Bilingual answer catalogue. The provider selects entries, never writes public copy."""
 
+from datetime import datetime, timedelta, timezone
+
 AREAS = ("neuro", "pancreas", "fertility", "skin")
 
 # English, Arabic. Keep these aligned with the educational and international pages.
@@ -114,17 +116,35 @@ ANSWERS = {
     ),
 }
 
-# Local 09:00 examples correspond to the six GCC country guides.
+# These regions use fixed offsets year-round. The Worker need not ship tzdata.
+ARABIA = timezone(timedelta(hours=3))
+GULF_STANDARD = timezone(timedelta(hours=4))
+INDIA = timezone(timedelta(hours=5, minutes=30))
 GULF = {
-    "uae": ("UAE", "الإمارات", "971", "10:30", "Dubai", "دبي"),
-    "saudi": ("Saudi Arabia", "السعودية", "966", "11:30", "Riyadh", "الرياض"),
-    "qatar": ("Qatar", "قطر", "974", "11:30", "Doha", "الدوحة"),
-    "kuwait": ("Kuwait", "الكويت", "965", "11:30", "Kuwait City", "مدينة الكويت"),
-    "bahrain": ("Bahrain", "البحرين", "973", "11:30", "Manama", "المنامة"),
-    "oman": ("Oman", "عُمان", "968", "10:30", "Muscat", "مسقط"),
+    "uae": ("UAE", "الإمارات", "971", GULF_STANDARD, "Dubai", "دبي"),
+    "saudi": ("Saudi Arabia", "السعودية", "966", ARABIA, "Riyadh", "الرياض"),
+    "qatar": ("Qatar", "قطر", "974", ARABIA, "Doha", "الدوحة"),
+    "kuwait": ("Kuwait", "الكويت", "965", ARABIA, "Kuwait City", "مدينة الكويت"),
+    "bahrain": ("Bahrain", "البحرين", "973", ARABIA, "Manama", "المنامة"),
+    "oman": ("Oman", "عُمان", "968", GULF_STANDARD, "Muscat", "مسقط"),
 }
-for country, (en, ar, code, time, city, city_ar) in GULF.items():
+for country, (en, ar, code, zone, city, city_ar) in GULF.items():
     ANSWERS[country] = (
-        f"At 9 am in {city}, it’s {time} am in Bangalore. Use +{code} for a number in {en} and include your preferred local time for a call.",
-        f"عند التاسعة صباحاً في {city_ar} تكون الساعة {time} صباحاً في بنغالور. استخدم ‎+{code} لرقمك في {ar} واذكر الوقت المحلي الذي يناسبك للاتصال.",
+        f"At the time of this reply, it’s {{local}} in {city} and {{india}} in Bangalore{{day}}. Use +{code} for a number in {en} and include your preferred local time for a call.",
+        f"وقت إرسال هذا الرد، الساعة {{local}} في {city_ar} والساعة {{india}} في بنغالور{{day}}. استخدم ‎+{code} لرقمك في {ar} واذكر الوقت المحلي الذي يناسبك للاتصال.",
+    )
+
+
+def answer_text(item: str, ar: bool, replied_at: datetime) -> str:
+    text = ANSWERS[item][int(ar)]
+    if item not in GULF:
+        return text
+
+    local = replied_at.astimezone(GULF[item][3])
+    india = replied_at.astimezone(INDIA)
+    day = ""
+    if india.date() > local.date():
+        day = " (اليوم التالي)" if ar else " (next day)"
+    return text.format(
+        local=local.strftime("%H:%M"), india=india.strftime("%H:%M"), day=day
     )

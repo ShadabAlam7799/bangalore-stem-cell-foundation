@@ -1,6 +1,8 @@
 import asyncio
 import json
+from datetime import UTC, datetime
 from types import SimpleNamespace
+from unittest.mock import patch
 
 import httpx2
 import pytest
@@ -48,12 +50,47 @@ def test_focus_limits(chat, question, topic):
     ]
 
 
-@pytest.mark.parametrize("country", GULF)
-def test_gulf_guides(chat, country):
-    events = replies(chat, "كيف أطلب مكالمة؟", country=country)
+@pytest.mark.parametrize("language", ["en", "ar"])
+@pytest.mark.parametrize(
+    ("country", "local_time"),
+    [
+        ("uae", "18:30"),
+        ("saudi", "17:30"),
+        ("qatar", "17:30"),
+        ("kuwait", "17:30"),
+        ("bahrain", "17:30"),
+        ("oman", "18:30"),
+    ],
+)
+def test_gulf_guides(chat, country, local_time, language):
+    ar = language == "ar"
+    message = "كيف أطلب مكالمة؟" if ar else "How do I request a callback?"
+    with patch("src.assistant.datetime") as clock:
+        clock.now.return_value = datetime(2027, 1, 1, 14, 30, tzinfo=UTC)
+        events = replies(chat, message, country=country)
     assert [part["topic"] for part in events] == ["callback", country]
-    assert events[-1]["language"] == "ar"
-    assert "+" + GULF[country][2] in events[-1]["text"]
+    assert events[-1]["language"] == language
+    text = events[-1]["text"]
+    assert local_time in text and "20:00" in text
+    assert ("اليوم التالي" if ar else "next day") not in text
+    assert "+" + GULF[country][2] in text
+
+
+@pytest.mark.parametrize(
+    ("message", "next_day"),
+    [("What time is it now?", "next day"), ("كم الساعة الآن؟", "اليوم التالي")],
+)
+def test_country_time_changes_between_replies(chat, message, next_day):
+    with patch("src.assistant.datetime") as clock:
+        clock.now.return_value = datetime(2026, 12, 31, 18, 30, tzinfo=UTC)
+        first = replies(chat, message, country="bahrain")[0]
+        clock.now.return_value = datetime(2026, 12, 31, 21, 0, tzinfo=UTC)
+        second = replies(chat, message, country="bahrain")[0]
+    assert first["topic"] == second["topic"] == "bahrain"
+    assert "21:30" in first["text"] and "00:00" in first["text"]
+    assert next_day in first["text"]
+    assert "00:00" in second["text"] and "02:30" in second["text"]
+    assert next_day not in second["text"]
 
 
 @pytest.mark.parametrize(

@@ -94,7 +94,7 @@ The API checks the fetch-site header, JSON content type, body size and field val
 
 The cost exception applies to the fifth check. For example, “What is the cost of treatment?” can proceed with `cost` as its backup. “Can you cure diabetes?” matches `pancreas` but the medical rule takes priority and returns `details`.
 
-**If no fixed check matches**, the server keeps up to four topics in `TOPICS` order, regardless of their order in the sentence. If none matched, an explicitly mentioned country can supply its own ID. A remaining short follow-up such as “أكثر” can use the previous or page topic to choose `details` or `handoff`. Otherwise the backup is `scope`. A dropdown selection alone does not turn an unrecognised question into a country question.
+**If no fixed check matches**, the server keeps up to four topics in `TOPICS` order, regardless of their order in the sentence. If none matched, an explicitly mentioned country can supply its own ID. A direct question such as “What time is it now?” or “كم الساعة الآن؟” can use the selected country. A remaining short follow-up such as “أكثر” can use the previous or page topic to choose `details` or `handoff`. Otherwise the backup is `scope`. A dropdown selection alone does not turn an unrecognised question into a country question.
 
 ### Step 3 — Decide whose IDs to use
 
@@ -292,7 +292,7 @@ flowchart TD
 
 | Original query | What the visitor receives |
 | --- | --- |
-| كيف أطلب مكالمة؟ | How to request a callback, then a Muscat–Bangalore time example and Oman’s dialling code. |
+| كيف أطلب مكالمة؟ | How to request a callback, the times in Muscat and Bangalore when the server replies, and Oman’s dialling code. |
 | السكري والبنكرياس | A short explanation of pancreatic beta cells, then the enquiry and clinician referral. The server also sets `interest` to `pancreas`. |
 
 ## All 33 answer IDs
@@ -368,16 +368,16 @@ Only `neuro`, `pancreas`, `fertility` and `skin` belong to the code’s `AREAS` 
 | --- | --- | --- |
 | `desk` | Gulf Cooperation Council (GCC) country selector | Explains the time comparison, dialling code and country selection for the form. |
 
-The six country IDs below double as accepted values for `country`. Each paragraph uses a **fixed 9 am example** and asks for a preferred call time. The clock in the widget separately shows the current time.
+The six country IDs below double as accepted values for `country`. In both the playground and public chat, `answer_text()` fills in the city and Bangalore times from a single UTC timestamp per reply. It marks Bangalore as **next day** when the dates differ. Saved replies keep their original times. The widget clock continues to update independently.
 
-| Answer ID | Country | Example city at 09:00 | Bangalore time | Dialling code |
+| Answer ID | Country | City | Bangalore ahead by | Dialling code |
 | --- | --- | --- | --- | --- |
-| `uae` | United Arab Emirates | Dubai | 10:30 | +971 |
-| `saudi` | Saudi Arabia | Riyadh | 11:30 | +966 |
-| `qatar` | Qatar | Doha | 11:30 | +974 |
-| `kuwait` | Kuwait | Kuwait City | 11:30 | +965 |
-| `bahrain` | Bahrain | Manama | 11:30 | +973 |
-| `oman` | Oman | Muscat | 10:30 | +968 |
+| `uae` | United Arab Emirates | Dubai | 1 h 30 min | +971 |
+| `saudi` | Saudi Arabia | Riyadh | 2 h 30 min | +966 |
+| `qatar` | Qatar | Doha | 2 h 30 min | +974 |
+| `kuwait` | Kuwait | Kuwait City | 2 h 30 min | +965 |
+| `bahrain` | Bahrain | Manama | 2 h 30 min | +973 |
+| `oman` | Oman | Muscat | 1 h 30 min | +968 |
 
 ## Context and privacy
 
@@ -654,9 +654,9 @@ flowchart LR
 >
 > Before booking, confirm your appointment in writing and check entry requirements. For Bangalore, look for Kempegowda International Airport (BLR). Verify the terminal and meeting point, and allow extra time for city traffic.
 >
-> At 9 am in Dubai, it’s 10:30 am in Bangalore. Use +971 for a number in UAE and include your preferred local time for a call.
+> At the time of this reply, it’s 18:30 in Dubai and 20:00 in Bangalore. Use +971 for a number in UAE and include your preferred local time for a call.
 
-Both paragraphs are predefined in `guidance.py`.
+Both paragraphs come from `guidance.py`. This example assumes the server replies at 14:30 UTC.
 
 ### What happens if DeepSeek fails?
 
@@ -666,7 +666,7 @@ The user receives:
 
 > **BSCF guide**
 >
-> At 9 am in Dubai, it’s 10:30 am in Bangalore. Use +971 for a number in UAE and include your preferred local time for a call.
+> At the time of this reply, it’s 18:30 in Dubai and 20:00 in Bangalore. Use +971 for a number in UAE and include your preferred local time for a call.
 
 Notice that the travel preparation paragraph is missing. This is one of the fallback limitations identified during our alignment testing.
 
