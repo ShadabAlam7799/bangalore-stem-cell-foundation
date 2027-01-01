@@ -79,6 +79,10 @@ async function api(op, data = {}) {
   return res.json();
 }
 async function logout() {
+  if (session?.local) {
+    location.replace("/");
+    return;
+  }
   document.body.hidden = true;
   fetch("/api/admin/logout", {
     method: "POST",
@@ -118,6 +122,7 @@ function layout() {
 <div class="body"><header><button id="menu" aria-label="Toggle menu">☰</button><span id="health">Checking API…</span><span class="account">${escape(session.actor)}</span><button id="logout">Sign out</button></header>
 <main><div class="heading"><div><small>BANGALORE STEM CELL FOUNDATION</small><h1>${pages[route]}</h1></div><span>All times in IST</span></div><div id="content" aria-live="polite">Loading…</div></main></div>`;
   $("#unread").textContent = session.unread || "";
+  if (session.local) $("#logout").textContent = "Exit dashboard";
   $("#logout").onclick = logout;
   $("#menu").onclick = () => root.classList.toggle("toggle");
   ping("/api/health").then((ok) => {
@@ -323,6 +328,10 @@ function providerInfo(d) {
     "Last success": date(d.success?.created),
   });
 }
+function playgroundAnswer({ topic, mode, text, language }) {
+  const source = mode === "ai" ? "AI assistant" : "BSCF guide";
+  return `<article><div class="line answer-meta"><span>Answer ID <code>${escape(topic)}</code></span><strong>${source}</strong></div><div dir="auto" lang="${language === "ar" ? "ar" : "en"}">${escape(text)}</div></article>`;
+}
 async function tools() {
   const d = await api("health");
   const provider = card(
@@ -349,7 +358,7 @@ async function tools() {
           Object.fromEntries(new FormData(form)),
         );
         $("#response").innerHTML =
-          `<p>${escape(d.outcome)} · ${d.ms} ms · Validated</p>${d.answers.map((a) => `<article dir="auto">${escape(a.text)}</article>`).join("")}`;
+          `<p>${escape(d.outcome)} · ${d.ms} ms · Validated</p>${d.answers.map(playgroundAnswer).join("")}`;
       } catch (err) {
         $("#response").textContent = err.message;
       } finally {
@@ -385,11 +394,13 @@ async function start() {
       "Administrator",
       pairs({
         "Signed in as": session.actor,
-        Access: "Single administrator",
+        Access: session.local ? "Local development" : "Single administrator",
         "Time zone": "Asia/Kolkata (IST)",
-        "Idle sign-out": "30 minutes",
+        [session.local ? "Idle exit" : "Idle sign-out"]: "30 minutes",
       }) +
-        "<p>Manage the sign-in policy, MFA and session duration in Cloudflare Access. Authentication events are recorded there.</p>",
+        (session.local
+          ? "<p>Using local SQLite data. Exiting returns to the website. Cloudflare sign-in is available on the deployed site.</p>"
+          : "<p>Manage the sign-in policy, MFA and session duration in Cloudflare Access. Authentication events are recorded there.</p>"),
     );
   else if (["system", "assistant"].includes(route)) await tools();
   else await overview();

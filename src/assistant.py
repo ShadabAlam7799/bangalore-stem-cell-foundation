@@ -326,7 +326,7 @@ async def chat_events(question, env):
         and seen.intersection({"desk", "callback", "travel"})
         and not seen.intersection(GULF)
     ):
-        yield event(country, mode)
+        yield event(country, "guide")
     if seen.intersection(AREAS) and "details" not in seen:
-        yield event("details", mode)
+        yield event("details", "guide")
     yield '{"done":true}\n'

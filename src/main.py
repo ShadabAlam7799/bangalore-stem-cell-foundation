@@ -115,7 +115,7 @@ async def submit(request: Request):
             import sqlite3
             from contextlib import closing
 
-            with closing(sqlite3.connect(app.state.database)) as db, db:
+            with closing(sqlite3.connect(request.app.state.database)) as db, db:
                 db.execute(INSERT, values)
     except StorageError:
         raise HTTPException(503, "Enquiry storage unavailable") from None

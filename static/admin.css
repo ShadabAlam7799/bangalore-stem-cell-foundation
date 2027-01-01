@@ -435,6 +435,20 @@ article {
 article p {
   margin: 5px 0;
 }
+.answer-meta {
+  margin-bottom: 8px;
+  gap: 4px 12px;
+  white-space: normal;
+}
+.answer-meta code {
+  color: var(--ink);
+  background: #e5ebe6;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.answer-meta strong {
+  color: var(--teal);
+}
 #warning {
   color: #942d12;
 }

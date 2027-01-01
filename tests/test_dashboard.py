@@ -207,5 +207,26 @@ def test_diagnostics(client, monkeypatch):
         json={"language": "ar", "message": "كيف أسافر إلى بنغالور؟", "country": "uae"},
     ).json()
     assert "fallback" in result["outcome"]
+    assert all(answer["mode"] == "guide" for answer in result["answers"])
     assert result["answers"][0]["language"] == "ar"
     assert "secret-test-key" not in client.post("/api/admin/session", json={}).text
+
+
+def test_playground_answer_sources(client, monkeypatch):
+    async def provider(*args):
+        yield b'data: {"choices":[{"delta":{"content":"travel"}}]}\n\ndata: [DONE]\n\n'
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setattr(assistant, "provider_bytes", provider)
+    result = client.post(
+        "/api/admin/playground",
+        json={
+            "language": "en",
+            "message": "How do I prepare for travel?",
+            "country": "uae",
+        },
+    ).json()
+    assert [(a["topic"], a["mode"]) for a in result["answers"]] == [
+        ("travel", "ai"),
+        ("uae", "guide"),
+    ]
