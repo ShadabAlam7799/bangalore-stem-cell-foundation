@@ -287,7 +287,7 @@ async def select_answers(question, settings, fallback, fixed):
         yield item, "guide"
 
 
-async def chat_events(question, env):
+async def chat_events(question, env, *, guide_only=False):
     country, fallback, fixed = classify(question)
     replied_at = None
     ar = bool(re.search(r"[\u0621-\u064a]", question.message)) or (
@@ -324,7 +324,7 @@ async def chat_events(question, env):
         )
 
     async for item, mode in select_answers(
-        question, configuration(env), fallback, fixed
+        question, configuration(env), fallback, fixed or guide_only
     ):
         if item in GULF:
             country = item

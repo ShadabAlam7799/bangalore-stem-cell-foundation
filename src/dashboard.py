@@ -29,7 +29,7 @@ HEADERS = {
 SHELL = """<!doctype html><html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BSCF | Administration</title><link rel="icon" href="/static/mark.svg">
-<link rel="stylesheet" href="/static/admin.css?v=3"><script src="/static/admin.js?v=3" defer></script>
+<link rel="stylesheet" href="/static/admin.css?v=4"><script type="module" src="/static/admin.js?v=4"></script>
 </head><body><div id="workspace"><main>Opening dashboard…</main></div>
 <dialog aria-label="Enquiry details"></dialog><div id="notice" role="alert"></div></body></html>"""
 
@@ -90,20 +90,26 @@ async def diagnostic(db, op, data):
         action = "Connection test"
     else:
         action = "Assistant test"
+        guide_only = data.pop("guide_only", False)
+        if not isinstance(guide_only, bool):
+            raise HTTPException(422, "Invalid guide selection")
         question = assistant.Question.model_validate(data)
-        fixed = assistant.classify(question)[2]
         events = [
-            json.loads(line) async for line in assistant.chat_events(question, db.env)
+            json.loads(line)
+            async for line in assistant.chat_events(
+                question, db.env, guide_only=guide_only
+            )
         ][:-1]
-        outcome = (
-            "Guide by design"
-            if fixed
-            else "Guide only · unconfigured"
-            if not settings
-            else "Provider selection"
-            if any(e["mode"] == "ai" for e in events)
-            else "Guide fallback · provider failed"
-        )
+        if guide_only:
+            outcome = "Local guide only"
+        elif assistant.classify(question)[2]:
+            outcome = "Guide by design"
+        elif not settings:
+            outcome = "Guide only · unconfigured"
+        elif any(e["mode"] == "ai" for e in events):
+            outcome = "Provider selection"
+        else:
+            outcome = "Guide fallback · provider failed"
     ms = round((time.monotonic() - start) * 1000)
     if outcome == "Connected" and ms > 5000:
         outcome = "Slow response"
@@ -132,6 +138,7 @@ async def dispatch(db, op, data):
             "model": settings[1] if settings else "",
             "guide": bool(assistant.ANSWERS),
             "countries": {k: v[0] for k, v in assistant.GULF.items()},
+            "answer_ids": sorted(assistant.ANSWERS),
         }
     if op == "overview":
         # Keep existing dashboard tabs using the old days parameter working.

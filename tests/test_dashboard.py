@@ -322,6 +322,35 @@ def test_playground_answer_sources(client, monkeypatch):
     ]
 
 
+def test_playground_local_experiment(client, monkeypatch):
+    def forbidden(*args):
+        pytest.fail("Local guide test contacted the AI provider")
+
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setattr(assistant, "provider_bytes", forbidden)
+    session = client.post("/api/admin/session", json={}).json()
+    assert session["answer_ids"] == sorted(assistant.ANSWERS)
+    data = {
+        "language": "en",
+        "message": "Check visa requirements before travel",
+        "country": "qatar",
+        "topic": "travel",
+        "previous": "skin",
+        "guide_only": True,
+    }
+    result = client.post("/api/admin/playground", json=data).json()
+    assert result["outcome"] == "Local guide only"
+    assert [a["topic"] for a in result["answers"]] == ["visa", "travel", "qatar"]
+    assert all(
+        a["mode"] == "guide" and a["interest"] == "skin" for a in result["answers"]
+    )
+    assert data["message"] not in client.post("/api/admin/activity", json={}).text
+    for override in ({"guide_only": "false"}, {"previous": "invalid"}):
+        response = client.post("/api/admin/playground", json={**data, **override})
+        assert response.status_code == 422
+    assert client.post("/api/chat", json=data).status_code == 422
+
+
 def test_playground_country_time(client, monkeypatch):
     async def provider(*args):
         yield b'data: {"choices":[{"delta":{"content":"travel\\nvisa\\nstay\\nbahrain"}}]}\n\ndata: [DONE]\n\n'

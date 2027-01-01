@@ -1,3 +1,5 @@
+import { addResponse } from "./assistant-reply.js?v=1";
+
 (() => {
   const $ = (selector) => document.querySelector(selector);
   const dialog = $("#patient-dialog");
@@ -67,8 +69,6 @@
     doctor: ["Who is Dr. Rao?", "من هو الدكتور راو؟"],
     callback: ["How do I request a callback?", "كيف أطلب مكالمة؟"],
     busy: ["Preparing your reply…", "جارٍ إعداد الرد…"],
-    guide: ["BSCF guide", "دليل المؤسسة"],
-    ai: ["AI assistant", "المساعد الذكي"],
     limited: [
       "Please wait a minute before asking another question.",
       "يرجى الانتظار دقيقة قبل إرسال سؤال آخر.",
@@ -77,8 +77,6 @@
       "The assistant couldn't finish replying. Please retry or use the enquiry form.",
       "تعذر إكمال الرد. أعد المحاولة أو استخدم نموذج الاستفسار.",
     ],
-    visaLink: ["India Visa Online", "بوابة التأشيرات الهندية"],
-    profile: ["Read Dr. Rao’s profile", "تعرّف إلى الدكتور راو"],
     earlier: [
       "Earlier guidance in this tab",
       "إرشادات سابقة في علامة التبويب هذه",
@@ -259,27 +257,6 @@
     node.dir = language === "ar" ? "rtl" : "ltr";
     log.append(node);
     return node;
-  }
-  function addResponse(node, part) {
-    if (!node.hasChildNodes())
-      node.append(
-        element(
-          "small",
-          label(part.mode === "ai" ? "ai" : "guide", part.language),
-        ),
-      );
-    node.append(element("p", part.text));
-    if (["visa", "doctor", "center"].includes(part.topic)) {
-      const visa = part.topic === "visa";
-      const a = element(
-        "a",
-        label(visa ? "visaLink" : "profile", part.language),
-      );
-      a.href = visa
-        ? "https://www.indianvisaonline.gov.in/visa/"
-        : (part.language === "ar" ? "/ar" : "") + "/leadership/";
-      node.append(a);
-    }
   }
   function resetLog() {
     log.replaceChildren();

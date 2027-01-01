@@ -1,4 +1,5 @@
-"use strict";
+import { addResponse, answerSource } from "./assistant-reply.js?v=1";
+
 const $ = (s) => document.querySelector(s),
   root = $("#workspace"),
   dialog = $("dialog");
@@ -77,7 +78,9 @@ async function api(op, data = {}) {
         422:
           op === "overview"
             ? "Choose a range within 100 years. For more than 400 points, use Auto grouping."
-            : "Check the fields and add a date for required follow-ups.",
+            : op === "playground"
+              ? "Check the question, language and selected context."
+              : "Check the fields and add a date for required follow-ups.",
       }[res.status] || "Service unavailable. Please retry.",
     );
   return res.json();
@@ -442,9 +445,116 @@ function providerInfo(d) {
     "Last success": date(d.success?.created),
   });
 }
-function playgroundAnswer({ topic, mode, text, language }) {
-  const source = mode === "ai" ? "AI assistant" : "BSCF guide";
-  return `<article><div class="line answer-meta"><span>Answer ID <code>${escape(topic)}</code></span><strong>${source}</strong></div><div dir="auto" lang="${language === "ar" ? "ar" : "en"}">${escape(text)}</div></article>`;
+function playgroundAnswer(part) {
+  const article = document.createElement("article");
+  article.innerHTML = `<div class="line answer-meta"><span>Answer ID <code>${escape(part.topic)}</code></span><strong>${answerSource(part.mode)}</strong></div>`;
+  const body = document.createElement("div");
+  addResponse(body, part, { showSource: false, newTab: true });
+  article.append(body);
+  return article;
+}
+
+function playground(provider) {
+  const ids = Object.fromEntries(session.answer_ids.map((id) => [id, id]));
+  const samples = {
+    en: "What should I check about my visa before travelling to Bangalore?",
+    ar: "ما الذي يجب أن أتحقق منه بخصوص التأشيرة قبل السفر إلى بنغالور؟",
+  };
+  const controls = card(
+    "Assistant playground",
+    `<form id="play">
+      <p>Use synthetic questions only. Live tests may send the question to the provider and incur charges.</p>
+      <div class="fields">
+        ${select("language", "Interface language", ["en", "ar"], "en", "")}
+        ${select("country", "GCC country", session.countries, "", "None")}
+      </div>
+      <label>Question<textarea name="message" dir="auto" rows="4" maxlength="600" required>${samples.en}</textarea></label>
+      <details><summary>Conversation context</summary>
+        <div class="fields">
+          ${select("topic", "Page topic", ids, "", "None")}
+          ${select("previous", "Previous answer ID", ids, "", "None")}
+        </div>
+      </details>
+      <label class="guide-only"><input type="checkbox" name="guide_only">Local guide only (skip provider)</label>
+      <div class="line"><button class="primary" type="submit">Test assistant</button><button type="reset">Reset</button></div>
+    </form>`,
+  );
+  const result = card(
+    "Test result",
+    `<p id="run-status" role="status">Run a test to inspect the answers and preview what visitors see.</p>
+    <div id="result-views" role="group" aria-label="Result view" hidden>
+      <button data-view="answers" aria-pressed="true">Answer IDs</button>
+      <button data-view="preview" aria-pressed="false">Visitor preview</button>
+      <button data-view="json" aria-pressed="false">JSON</button>
+    </div>
+    <div id="response"></div>`,
+  );
+  $("#content").innerHTML = `<div class="grid playground">${controls}${result}${provider}</div>`;
+
+  const form = $("#play"),
+    status = $("#run-status"),
+    views = $("#result-views"),
+    response = $("#response");
+  let view = "answers",
+    run;
+  function render() {
+    const { answers } = run.response;
+    if (view === "answers") {
+      response.replaceChildren(...answers.map(playgroundAnswer));
+    } else if (view === "preview") {
+      const reply = document.createElement("div");
+      reply.className = "chat-message reply";
+      for (const part of answers) addResponse(reply, part, { newTab: true });
+      response.replaceChildren(reply);
+    } else {
+      const json = document.createElement("pre");
+      json.textContent = JSON.stringify(run, null, 2);
+      response.replaceChildren(json);
+    }
+  }
+  function clear() {
+    run = null;
+    views.hidden = true;
+    response.replaceChildren();
+  }
+  for (const button of views.querySelectorAll("button")) {
+    button.onclick = () => {
+      view = button.dataset.view;
+      for (const option of views.children)
+        option.setAttribute("aria-pressed", String(option === button));
+      render();
+    };
+  }
+  const initialStatus = status.textContent;
+  form.elements.language.onchange = () => {
+    const { message, language } = form.elements;
+    if (Object.values(samples).includes(message.value))
+      message.value = samples[language.value];
+  };
+  form.onreset = () => {
+    clear();
+    status.textContent = initialStatus;
+    form.querySelector("details").open = false;
+  };
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const request = Object.fromEntries(new FormData(form));
+    request.guide_only = form.elements.guide_only.checked;
+    for (const field of form.elements) field.disabled = true;
+    clear();
+    status.textContent = "Testing…";
+    try {
+      const data = await api("playground", request);
+      run = { request, response: data };
+      status.textContent = `${data.outcome} · ${data.ms} ms · IDs validated`;
+      views.hidden = false;
+      render();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      for (const field of form.elements) field.disabled = false;
+    }
+  };
 }
 async function tools() {
   const d = await api("health");
@@ -458,27 +568,7 @@ async function tools() {
       `<div class="grid">${card("Service checks", pairs({ Checked: date(d.checked), Website: web ? "Online" : "Unavailable", API: backend ? "Online" : "Unavailable", Database: d.database + " · Online", Submissions: d.n, "Last received": date(d.latest), "Email alerts": "Not configured" }), '<button id="refresh">Refresh</button>')}${provider}</div>`;
     $("#refresh").onclick = () => tools().catch(fail);
   } else {
-    $("#content").innerHTML =
-      `<div class="grid">${provider}${card("Assistant playground", `<form id="play"><p>Use synthetic questions only. The provider may receive this text.</p><div class="fields">${select("language", "Language", ["en", "ar"], "en", "")}${select("country", "GCC country", session.countries, "", "None")}</div><label>Question<textarea name="message" dir="auto" rows="4" maxlength="600" required>What should I prepare before visiting Bangalore?</textarea></label><button class="primary">Test assistant</button></form><div id="response"></div>`)}</div>`;
-    $("#play").onsubmit = async (e) => {
-      e.preventDefault();
-      const form = e.target,
-        btn = form.querySelector("button");
-      btn.disabled = true;
-      $("#response").textContent = "Testing…";
-      try {
-        const d = await api(
-          "playground",
-          Object.fromEntries(new FormData(form)),
-        );
-        $("#response").innerHTML =
-          `<p>${escape(d.outcome)} · ${d.ms} ms · Validated</p>${d.answers.map(playgroundAnswer).join("")}`;
-      } catch (err) {
-        $("#response").textContent = err.message;
-      } finally {
-        btn.disabled = false;
-      }
-    };
+    playground(provider);
   }
   $("#probe").onclick = async (e) => {
     const btn = e.target;

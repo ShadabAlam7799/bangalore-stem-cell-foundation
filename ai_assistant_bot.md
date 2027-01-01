@@ -46,7 +46,7 @@ flowchart TD
 
 | Component | What it does | Where to look |
 | --- | --- | --- |
-| 1. Chat widget | Collects typed questions or suggested prompts, language, country and page context. Displays the reply. | [Dialog](templates/assistant.html), [JavaScript](static/assistant.js), [styles](static/assistant.css) |
+| 1. Chat widget | Collects typed questions or suggested prompts, language, country and page context. Shares reply rendering with the [developer playground](docs/assistant.md#test-a-reply-in-the-developer-playground). | [Dialog](templates/assistant.html), [JavaScript](static/assistant.js), [reply renderer](static/assistant-reply.js), [styles](static/assistant.css) |
 | 2. Chat API | Checks the request and starts a streamed response. | [`answer()` and `read_submission()`](src/main.py), [`Question`](src/assistant.py) |
 | 3. Local rules | Match English and Arabic patterns. Return a country, candidate answer IDs and a flag called `fixed`. | [`classify()`](src/assistant.py) |
 | 4. Answer selection | Checks provider settings, chooses the local or DeepSeek path, validates streamed IDs and handles failures. | [`configuration()`, `select_answers()`, `provider_bytes()` and `stream_ids()`](src/assistant.py) |
@@ -143,7 +143,7 @@ An unknown ID, invented prose, malformed stream, upstream HTTP failure, response
 
 For each selected ID, the server reads `ANSWERS[id][0]` for English or `ANSWERS[id][1]` for Arabic. Arabic letters in the message select Arabic. Otherwise the server uses Arabic only when the interface is Arabic and the message contains no English letters.
 
-The server can append two kinds of guidance after selection. These blocks inherit the same mode as the selected answers.
+The server can append two kinds of guidance after selection. These extra blocks use `guide` mode. The playground shows the source of each block under **Answer IDs**, while the public chat and **Visitor preview** label the whole reply using the first block.
 
 - **Country.** If a country is known, `desk`, `callback` or `travel` was selected, and no Gulf country block has appeared, append the country ID.
 - **Research.** If the reply includes `neuro`, `pancreas`, `fertility` or `skin`, append `details` once unless it is already present. The overview `focus` alone does not trigger this addition.
@@ -417,7 +417,7 @@ Keep the key out of source code and browser scripts. See [provider setup and ove
 | The right ID appears, but useful information is missing. | Review both language versions in [`ANSWERS`](src/guidance.py). In the [budgeting test](docs/assistant-alignment.md#repeat-checks), `cost` explained estimates and insurance but lacked a list of expenses. |
 | DeepSeek understands a phrase but the guide misses it. | Review the English and Arabic patterns in [`TOPICS`](src/assistant.py). The spouse example in C illustrates this gap. |
 | The model selects the wrong approved paragraph. | Review the routing instructions and English catalogue descriptions in [`SYSTEM`](src/assistant.py). ID validation guarantees approved wording, but relevance still needs testing. |
-| The wrong label or link appears despite correct API data. | Inspect [`addResponse()`](static/assistant.js) and compare it with the first response block. |
+| The wrong label or link appears despite correct API data. | Inspect [`addResponse()`](static/assistant-reply.js). Check the first block’s mode for the reply label and each block’s topic and language for its link. |
 
 The [32-question alignment report](docs/assistant-alignment.md) records a live run with 18 complete answers among 20 DeepSeek selections and 12 complete fixed replies. Without the provider, 10 of those same 20 eligible questions received complete answers. These figures describe that test set. The [automated tests](tests/test_assistant.py) use simulated provider responses to check behaviour without spending API credit.
 

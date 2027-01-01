@@ -20,6 +20,22 @@ uv run --env-file .dev.vars uvicorn local:app --reload
 
 Wrangler dev loads this file automatically. Local and deployed secrets are independent. No SQL migration is needed.
 
+## Test a reply in the developer playground
+
+Open **AI assistant** at `/admin/assistant` and use synthetic questions only. Select **Local guide only** to test without calling the AI provider. Leave it unchecked to use the same routing as public chat. A configured provider may charge for that request.
+
+1. Choose a language and a Gulf country. Use the sample visa question or write your own. Changing the interface language translates the sample and leaves custom questions intact. The assistant chooses its reply language from the question first.
+2. For a follow-up test, open **Conversation context**. Set the page topic and the first answer ID from the previous reply. Each run uses the context you select.
+3. Click **Test assistant** once. Switch views to inspect that same run without another provider request.
+
+| View | What to check |
+| --- | --- |
+| **Answer IDs** | Inspect the order, source and clickable links for each paragraph. The server can append guide content after AI selections. |
+| **Visitor preview** | Read the combined reply with one source label, the same text direction and the same links as the public widget. Playground links open in a new tab so the test remains available. |
+| **JSON** | Inspect the submitted playground request and validated API response. The browser adds links using the answer ID. Provider credentials and raw model output are excluded. |
+
+With **Local guide only** selected, try “What visa documents do I need?” and check for **India Visa Online** under `visa`. Try “أين يقع المركز؟” and check that `center` links to `/ar/leadership/`. **Reset** restores the default form and clears the displayed result. The activity log records the outcome and duration without the question or reply.
+
 ## Verify and operate
 
 1. Open an Arabic or English GCC page and choose the patient assistant. Check country, local time, Bangalore time and disabled contact actions.
